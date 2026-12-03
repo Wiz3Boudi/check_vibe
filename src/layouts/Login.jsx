@@ -6,6 +6,9 @@ import google from "/images/google.png";
 import { FaFacebook } from "react-icons/fa6";
 import { Mail, LockIcon, EyeOff, Eye } from "lucide-react";
 import ErrorModal from "../components/ErrorsModal";
+import { loginValidation } from "../utils/validateFormForFetch";
+import { fetchAPI } from "../APIs/fetchApi";
+import { useAuth } from "../contexts/Auth";
 
 export default function Login() {
   const [formValues, setFormValues] = useState({
@@ -15,6 +18,10 @@ export default function Login() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(null);
+  const [isLoading, setLoading] = useState(false);
+  const { userHandler, user } = useAuth();
+
+  console.log(user);
   const navigate = useNavigate();
 
   function formHandelChange(e) {
@@ -28,31 +35,37 @@ export default function Login() {
 
   async function formSubmitHandeler(e) {
     e.preventDefault();
+
     setError("");
-    if (!formValues.email.trim()) return setError("email can not be empty!");
-    if (!formValues.password.trim())
-      return setError("password can not be empty!");
+
+    userHandler(null);
+
+    const error = loginValidation(formValues);
+    if (error) {
+      return setError(error);
+    }
+
     try {
-      console.clear();
-      const response = await fetch("http://localhost:3000/login", {
+      setLoading(true);
+
+      const response = await fetchAPI({
+        url: "login",
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ ...formValues }),
+        body: formValues,
       });
-      const data = await response.json();
-      if (!response.ok) {
-        console.error(data.message);
-        return setError(data.message);
-      }
-      console.log(data);
-      setError("");
+
+      userHandler(response.user);
       navigate("/feeds");
     } catch (error) {
-      console.error(error);
-      setError(error.message);
+      console.log("This is an Error ", error);
+      setError(error.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
     }
+  }
+
+  function stopPropagation(e) {
+    e.stopPropagation();
   }
 
   return (
@@ -87,7 +100,7 @@ export default function Login() {
               className="usenameInput"
             />
             <EamilIconContainer>
-              <Mail size={22} />
+              <Mail onClick={stopPropagation} size={22} />
             </EamilIconContainer>
           </EmailInputContainer>
 
@@ -126,7 +139,7 @@ export default function Login() {
               type="submit"
               disabled={!formValues.email.trim() && !formValues.password.trim()}
             >
-              Login
+              {isLoading ? "Login..." : "Sign in"}
             </button>
           </p>
           <p>
@@ -302,6 +315,9 @@ const Form = styled.form`
   .gorgetPassword {
     display: flex;
     text-align: right;
+  }
+  svg {
+    cursor: pointer;
   }
 `;
 const Pragraph = styled.p``;

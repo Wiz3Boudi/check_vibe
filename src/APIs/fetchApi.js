@@ -1,8 +1,16 @@
-import { ApiError } from "../uitils/apiError";
+import { ApiError } from "../utils/apiError";
 // const baseURL = import.meta.env.local.BASE_URL;
 const baseURL = "http://localhost:3000";
-export const fetchAPI = async ({ method = "GET", URL, body, headers = {} }) => {
+export const fetchAPI = async ({
+  method = "GET",
+  url,
+  body,
+  headers = {},
+  credentials = "include",
+}) => {
+  console.clear();
   const options = {
+    credentials,
     method,
     headers: {
       "Content-Type": "application/json",
@@ -16,8 +24,9 @@ export const fetchAPI = async ({ method = "GET", URL, body, headers = {} }) => {
 
   let response;
   try {
-    response = await fetch(`${baseURL}/${URL}`, options);
+    response = await fetch(`${baseURL}/${url}`, options);
   } catch (error) {
+    console.error(error);
     if (error.name === "AbortError") throw error;
     throw new ApiError("Network error. Check your connection.", 0, null);
   }
@@ -32,7 +41,7 @@ export const fetchAPI = async ({ method = "GET", URL, body, headers = {} }) => {
   }
   if (!response.ok) {
     throw new ApiError(
-      data.message || "Request failed (${response.status}",
+      data.message || "Something went wrong.",
       response.status,
       data,
     );

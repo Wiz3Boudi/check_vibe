@@ -6,8 +6,8 @@ import google from "/images/google.png";
 import { FaFacebook } from "react-icons/fa6";
 import { Mail, LockIcon, EyeOff, Eye } from "lucide-react";
 import ErrorsModal from "../components/ErrorsModal";
-import { fetchAPI } from "../APIs/createAccout";
-import { validateSignupForm } from "../uitils/validateFormForFetch";
+import { fetchAPI } from "../APIs/fetchApi";
+import { validateSignupForm } from "../utils/validateFormForFetch";
 
 export default function CreateAccount() {
   const navigate = useNavigate();
@@ -41,11 +41,11 @@ export default function CreateAccount() {
       setLoading(true);
       const user = await fetchAPI({
         method: "POST",
-        URL: "create-account",
+        url: "create-account",
         body: formValues,
+        credentials: "omit",
       });
       setUser(user);
-      localStorage.setItem("token", user.token);
       navigate("/feeds");
     } catch (error) {
       setInputError(error.message);
