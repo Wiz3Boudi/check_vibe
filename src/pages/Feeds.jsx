@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
 import styled from "styled-components";
 import { fetchAPI } from "../APIs/fetchApi";
-import { useNavigate } from "react-router-dom";
+import { useLogout } from "../hooks/useLogout";
+import { useAuth } from "../contexts/Auth";
 
 export default function Feeds() {
-  const navigate = useNavigate();
+  const { error, isClearing, message, clear } = useLogout();
+  console.log({ error, isClearing, message });
+  const { user } = useAuth();
+  console.log(user);
 
   const [isLoading, setLoading] = useState(false);
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    localStorage.clear("token");
     const f = async () => {
       try {
         setLoading(true);
@@ -18,7 +20,7 @@ export default function Feeds() {
           credential: true,
         });
 
-        console.log(response);
+        // console.log(response);
         console.log("hello");
       } catch (error) {
         console.error(error);
@@ -28,17 +30,14 @@ export default function Feeds() {
     };
     f();
   }, []);
-
-  function destroyToken() {
-    localStorage.removeItem("token");
-    navigate("/login");
-  }
   return (
     <Container>
       {isLoading ? (
         <h1>Loading...</h1>
       ) : (
-        <Button onClick={destroyToken}>Log out</Button>
+        <Button onClick={clear}>
+          {user ? "Log out" : "the cookie has been cleared"}
+        </Button>
       )}
     </Container>
   );

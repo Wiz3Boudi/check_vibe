@@ -1,58 +1,17 @@
-import { useState } from "react";
 import styled from "styled-components";
 import Logo from "../components/Logo";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import google from "/images/google.png";
 import { FaFacebook } from "react-icons/fa6";
 import { Mail, LockIcon, EyeOff, Eye } from "lucide-react";
 import ErrorsModal from "../components/ErrorsModal";
-import { fetchAPI } from "../APIs/fetchApi";
-import { validateSignupForm } from "../utils/validateFormForFetch";
+import { useCreateAccount } from "../hooks/useCreateAccount";
+import { useState } from "react";
 
 export default function CreateAccount() {
-  const navigate = useNavigate();
-  const [formValues, setFormValues] = useState({
-    name: "",
-    email: "",
-    password: "",
-  });
-  const [inputError, setInputError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setLoading] = useState(false);
-  const [user, setUser] = useState(null);
-
-  function formHandelChange(e) {
-    setInputError("");
-    const id = e.target.id;
-    const value = e.target.value;
-    setFormValues((prev) => {
-      return { ...prev, [id]: value };
-    });
-  }
-
-  async function formSubmitHandeler(e) {
-    e.preventDefault();
-    setInputError("");
-
-    const error = validateSignupForm(formValues);
-    if (error) return setInputError(error);
-
-    try {
-      setLoading(true);
-      const user = await fetchAPI({
-        method: "POST",
-        url: "create-account",
-        body: formValues,
-        credentials: "omit",
-      });
-      setUser(user);
-      navigate("/feeds");
-    } catch (error) {
-      setInputError(error.message);
-    } finally {
-      setLoading(false);
-    }
-  }
+  const { isLoading, handleFormSubmit, handleInputChange, error, formValues } =
+    useCreateAccount();
 
   return (
     <Container>
@@ -74,10 +33,10 @@ export default function CreateAccount() {
           </button>
         </ContinueWith>
         <Pragraph className="or">Or</Pragraph>
-        <Form onSubmit={formSubmitHandeler} className="form">
-          {inputError && (
+        <Form onSubmit={handleFormSubmit} className="form">
+          {error && (
             <ErrorsModal>
-              <p style={{ color: "#d61313e3" }}>{inputError}</p>
+              <p style={{ color: "#d61313e3" }}>{error}</p>
             </ErrorsModal>
           )}
           <label htmlFor="name">Name</label>
@@ -86,7 +45,7 @@ export default function CreateAccount() {
             placeholder="OfficialUsername.example"
             id="name"
             value={formValues.name}
-            onChange={formHandelChange}
+            onChange={handleInputChange}
             className="username"
           />
           <label htmlFor="email">Email</label>
@@ -96,7 +55,7 @@ export default function CreateAccount() {
               placeholder="hello@checkvibe.com"
               id="email"
               value={formValues.email}
-              onChange={formHandelChange}
+              onChange={handleInputChange}
               className="usenameInput"
             />
             <EamilIconContainer>
@@ -111,7 +70,7 @@ export default function CreateAccount() {
               placeholder="••••••••"
               id="password"
               value={formValues.password}
-              onChange={formHandelChange}
+              onChange={handleInputChange}
             />
             <LockIconContainer>
               <LockIcon size={20} />

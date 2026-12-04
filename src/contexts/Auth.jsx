@@ -6,12 +6,12 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const userHandler = (nextUser) => setUser(nextUser);
+  const onUserAuthenticate = (nextUser) => setUser(nextUser);
   const toggleLoading = () => setIsLoading((prev) => !prev);
 
   return (
     <AuthContext.Provider
-      value={{ user, userHandler, isLoading, toggleLoading }}
+      value={{ user, onUserAuthenticate, isLoading, toggleLoading }}
     >
       {children}
     </AuthContext.Provider>

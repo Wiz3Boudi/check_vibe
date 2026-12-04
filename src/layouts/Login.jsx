@@ -1,72 +1,17 @@
 import { useState } from "react";
 import styled from "styled-components";
 import Logo from "../components/Logo";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import google from "/images/google.png";
 import { FaFacebook } from "react-icons/fa6";
 import { Mail, LockIcon, EyeOff, Eye } from "lucide-react";
 import ErrorModal from "../components/ErrorsModal";
-import { loginValidation } from "../utils/validateFormForFetch";
-import { fetchAPI } from "../APIs/fetchApi";
-import { useAuth } from "../contexts/Auth";
+import { useLogin } from "../hooks/useLogin";
 
 export default function Login() {
-  const [formValues, setFormValues] = useState({
-    email: "",
-    password: "",
-  });
-
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState(null);
-  const [isLoading, setLoading] = useState(false);
-  const { userHandler, user } = useAuth();
-
-  console.log(user);
-  const navigate = useNavigate();
-
-  function formHandelChange(e) {
-    const id = e.target.id;
-    const value = e.target.value;
-    setFormValues((prev) => {
-      return { ...prev, [id]: value };
-    });
-    setError("");
-  }
-
-  async function formSubmitHandeler(e) {
-    e.preventDefault();
-
-    setError("");
-
-    userHandler(null);
-
-    const error = loginValidation(formValues);
-    if (error) {
-      return setError(error);
-    }
-
-    try {
-      setLoading(true);
-
-      const response = await fetchAPI({
-        url: "login",
-        method: "POST",
-        body: formValues,
-      });
-
-      userHandler(response.user);
-      navigate("/feeds");
-    } catch (error) {
-      console.log("This is an Error ", error);
-      setError(error.message || "Something went wrong.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function stopPropagation(e) {
-    e.stopPropagation();
-  }
+  const { isLoading, handleFormSubmit, handleInputChange, error, formValues } =
+    useLogin();
 
   return (
     <Container>
@@ -88,7 +33,7 @@ export default function Login() {
           </button>
         </ContinueWith>
         <Pragraph className="or">Or</Pragraph>
-        <Form onSubmit={formSubmitHandeler} className="form">
+        <Form onSubmit={handleFormSubmit} className="form">
           <label htmlFor="email">Email</label>
           <EmailInputContainer>
             <input
@@ -96,11 +41,11 @@ export default function Login() {
               placeholder="hello@checkvibe.com"
               id="email"
               value={formValues.email}
-              onChange={formHandelChange}
+              onChange={handleInputChange}
               className="usenameInput"
             />
             <EamilIconContainer>
-              <Mail onClick={stopPropagation} size={22} />
+              <Mail size={22} />
             </EamilIconContainer>
           </EmailInputContainer>
 
@@ -111,7 +56,7 @@ export default function Login() {
               placeholder="••••••••"
               id="password"
               value={formValues.password}
-              onChange={formHandelChange}
+              onChange={handleInputChange}
             />
             <LockIconContainer>
               <LockIcon size={20} />
