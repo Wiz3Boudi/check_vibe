@@ -26,7 +26,6 @@ export const fetchAPI = async ({
   try {
     response = await fetch(`${baseURL}/${url}`, options);
   } catch (error) {
-    console.error(error);
     if (error.name === "AbortError") throw error;
     throw new ApiError("Network error. Check your connection.", 0, null);
   }

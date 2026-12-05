@@ -28,14 +28,8 @@ export const useLogin = () => {
     setError("");
 
     const onError = loginValidation(formValues);
-    if (onError) {
-      setError(onError);
-      return;
-    }
+    if (onError) return setError(onError);
 
-    onUserAuthenticate?.(null);
-
-    navigate("/feeds");
     try {
       setLoading(true);
 
@@ -46,7 +40,7 @@ export const useLogin = () => {
       });
 
       onUserAuthenticate(user.payload);
-      navigation;
+      navigate("/feeds", { replace: true });
     } catch (error) {
       setError(error.message || "Unable to login. Please try again.");
     } finally {

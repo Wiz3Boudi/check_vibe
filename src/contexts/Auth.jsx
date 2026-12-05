@@ -4,15 +4,11 @@ export const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
 
   const onUserAuthenticate = (nextUser) => setUser(nextUser);
-  const toggleLoading = () => setIsLoading((prev) => !prev);
 
   return (
-    <AuthContext.Provider
-      value={{ user, onUserAuthenticate, isLoading, toggleLoading }}
-    >
+    <AuthContext.Provider value={{ user, onUserAuthenticate }}>
       {children}
     </AuthContext.Provider>
   );

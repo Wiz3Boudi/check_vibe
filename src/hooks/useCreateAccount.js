@@ -29,7 +29,7 @@ export const useCreateAccount = () => {
 
   async function handleFormSubmit(e) {
     e.preventDefault();
-    onUserAuthenticate?.(null);
+    setFetchingError("");
 
     const error = loginValidation(formValues);
     if (error) return setFetchingError(error);
@@ -47,9 +47,9 @@ export const useCreateAccount = () => {
       onUserAuthenticate(user.payload);
       navigate("/feeds", { replace: true });
     } catch (error) {
-      setFetchingError(
-        error.message || "Unable to create account. Please try again.",
-      );
+      const message =
+        error.message || "Unable to create account. Please try again.";
+      setFetchingError(message);
     } finally {
       setLoading(false);
     }
