@@ -9,6 +9,8 @@ export const fetchAPI = async ({
   credentials = "include",
 }) => {
   console.clear();
+  console.log("hello");
+
   const options = {
     credentials,
     method,

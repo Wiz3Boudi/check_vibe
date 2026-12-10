@@ -3,10 +3,17 @@ import styled from "styled-components";
 import { fetchAPI } from "../APIs/fetchApi";
 import { useLogout } from "../hooks/useLogout";
 import { useAuth } from "../contexts/Auth";
+import { useDeleteAccount } from "../hooks/useDeleteAccount";
 
 export default function Feeds() {
   const { error, isClearing, message, clear } = useLogout();
-  console.log({ error, message });
+  const {
+    deleteUser,
+    deleteUserMessageError,
+    isDeletingUser,
+    deleteUserSuccessMessage,
+  } = useDeleteAccount();
+  console.log(deleteUserMessageError, deleteUserSuccessMessage, isDeletingUser);
 
   const { user, onUserAuthenticate } = useAuth();
   console.log(user);
@@ -34,15 +41,28 @@ export default function Feeds() {
       {isLoading ? (
         <h1>Loading...</h1>
       ) : (
-        <Button onClick={clear}>
-          {user ? "Log out" : "the cookie has been cleared"}
-        </Button>
+        <>
+          <Button
+            onClick={clear}
+            style={{
+              color: !user && "initial",
+              backgroundColor: !user && "#e2dbdb",
+            }}
+          >
+            {user ? "Log out" : "Login"}
+          </Button>
+          {user && <Button onClick={deleteUser}>Delete Account</Button>}
+        </>
       )}
     </Container>
   );
 }
 
-const Container = styled.div``;
+const Container = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+`;
 const Button = styled.button`
   color: #ed050577;
   background-color: #e4b6b677;

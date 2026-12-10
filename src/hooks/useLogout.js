@@ -25,7 +25,7 @@ export const useLogout = () => {
 
       setMessage(payload?.message || "Logged out successfully.");
       onUserAuthenticate?.(null);
-      setTimeout(() => navigate("/login", { replace: true }), 2000);
+      navigate("/login", { replace: true });
     } catch (err) {
       setError(err?.message || "Unable to clear session. Please try again.");
     } finally {
