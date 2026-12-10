@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import LogoSrc from "/images/loggo1.jpg";
+import LogoSrc from "/images/logo.jpg?url";
 
 export default function Logo({ height, width }) {
   return <Image src={LogoSrc} alt="Logo" $width={width} $height={height} />;

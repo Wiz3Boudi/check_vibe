@@ -5,6 +5,11 @@ import CreateAccount from "./layouts/CreateAccount";
 import Feeds from "./pages/Feeds";
 import MainLayout from "./layouts/MainLayout";
 import Messages from "./pages/Messages";
+import SearchExplore from "./pages/SearchExplore";
+import Reels from "./pages/Reels";
+import Notifications from "./pages/Notification";
+import Publish from "./pages/Publish";
+import Profile from "./pages/Profile";
 
 export default function AppRouter() {
   return (
@@ -14,7 +19,12 @@ export default function AppRouter() {
       <Route path="/sing-up" element={<CreateAccount />} />
       <Route element={<MainLayout />}>
         <Route path="/feeds" element={<Feeds />} />
+        <Route path="/search-explore" element={<SearchExplore />} />
+        <Route path="/reels" element={<Reels />} />
         <Route path="/messages" element={<Messages />} />
+        <Route path="/notifications" element={<Notifications />} />
+        <Route path="/profile/:userId" element={<Profile />} />
+        <Route path="/post/story" element={<Publish />} />
       </Route>
     </Routes>
   );

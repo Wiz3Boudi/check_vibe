@@ -3,7 +3,6 @@ import { ArrowRight } from "lucide-react";
 import SlideShow from "../components/SlideShow";
 import { Link } from "react-router";
 import Logo from "../components/Logo";
-
 export default function Onboarding() {
   return (
     <Container>
