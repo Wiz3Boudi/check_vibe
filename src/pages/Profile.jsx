@@ -1,23 +1,36 @@
 import { useParams } from "react-router-dom";
 import { useProfile } from "../hooks/useProfile";
-// import { Icons } from "../data/profile";
-// import { Share, Pen, Plus } from "lucide-react";
-// import { useEffect, useState, useContext, useMemo } from "react";
-// import Avatar from "../components/Avatar";
-// import { HiH1 } from "react-icons/hi2";
+import { Icons } from "../data/icons";
+import { Share, Pen, Plus } from "lucide-react";
+import Avatar from "../components/Avatar";
 
 import styled from "styled-components";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 export default function Profile() {
   const { userId } = useParams();
   const { refresh, error, profile, isLoading } = useProfile(userId);
+  const [currentUserId, setCurrentUserId] = useState(null);
+  const [category, setCategory] = useState("all");
 
-  return <h1>hello to profile page</h1>;
+  console.log(profile);
+
+  useEffect(() => {
+    const id = localStorage.getItem("id");
+    setCurrentUserId(JSON.parse(id));
+  }, [userId]);
+
+  if (isLoading) {
+    return <h1>Loading</h1>;
+  }
+  if (error) {
+    <p>{error}</p>;
+  }
+
   return (
     <Container>
       <AvatarSection>
-        <Avatar src={info?.avatarURL} alt={info?.name}>
+        <Avatar src={`/profile/avatarURL.jpg`} alt={profile?.name}>
           <AddButton type="button">
             <Plus size={16} />
           </AddButton>
@@ -25,24 +38,32 @@ export default function Profile() {
       </AvatarSection>
 
       <UserInfo>
-        <Name>{info?.name}</Name>
-        <UsernameHandle type="button">@{info?.username}</UsernameHandle>
-        <Bio>{info?.bio}</Bio>
+        <Name>{profile?.name}</Name>
+        <UsernameHandle type="button">{profile?.username}</UsernameHandle>
+        <Bio>{profile?.id}</Bio>
       </UserInfo>
 
       <Connections>
-        {info?.connectingInfo?.map((item) => (
-          <StatBox key={item.id}>
-            <StatCount>{item.count.toLocaleString()}</StatCount>
-            <StatLabel>{item.text}</StatLabel>
-          </StatBox>
-        ))}
+        <StatBox>
+          <StatCount>{0}</StatCount>
+          <StatLabel>POSTS</StatLabel>
+        </StatBox>
+        <StatBox>
+          <StatCount>{profile.followersCount.toLocaleString()}</StatCount>
+          <StatLabel>FOLLOWERS</StatLabel>
+        </StatBox>
+        <StatBox>
+          <StatCount>{profile.followingCount.toLocaleString()}</StatCount>
+          <StatLabel>FOLLOWING</StatLabel>
+        </StatBox>
       </Connections>
 
       <ProfileOptions>
-        <OptionButton type="button" onClick={handleClose}>
-          <Pen size={18} /> <span>Edit Profile</span>
-        </OptionButton>
+        {currentUserId === profile.id && (
+          <OptionButton type="button">
+            <Pen size={18} /> <span>Edit Profile</span>
+          </OptionButton>
+        )}
         <OptionButton type="button">
           <Share size={18} /> <span>Share Profile</span>
         </OptionButton>
@@ -61,13 +82,13 @@ export default function Profile() {
           ))}
         </CategoryTabs>
 
-        <ImageGrid>
+        {/* <ImageGrid>
           {displayedImages.map((img, index) => (
             <PostCard key={`${img}-${index}`}>
               <img src={img} alt="User post content" />
             </PostCard>
           ))}
-        </ImageGrid>
+        </ImageGrid> */}
       </PostsSection>
 
       {/* {isOpen && (

@@ -1,16 +1,13 @@
 import styled from "styled-components";
 import { useFeeds } from "../hooks/useFeeds";
-import { useAuth } from "../contexts/Auth";
 
 export default function Feeds() {
-  const { feeds, refresh, isFetching, FetchError } = useFeeds();
-  const { user } = useAuth();
-  console.log(feeds, FetchError, isFetching);
-  console.log(user);
+  const { feeds, refresh, isFetching, fetchError } = useFeeds();
+  console.log(feeds, fetchError, isFetching);
   return (
     <Container>
       <h1>Hello</h1>
-      <Button onClick={refresh}> Load </Button>
+      <Button onClick={() => refresh()}> Load </Button>
     </Container>
   );
 }

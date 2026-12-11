@@ -2,20 +2,83 @@ import { Outlet } from "react-router-dom";
 import NavBar from "../components/UI/NavBar";
 import styled from "styled-components";
 import Header from "../components/UI/Header";
+import NewFollowing from "../components/UI/FollowNewPeople";
 
 export default function MainLayout() {
   return (
     <Container>
-      <Header />
-      <Outlet>
-        <h2>This thi form the outlet </h2>
-      </Outlet>
-      <Footer>
+      <NavList>
+        <Header />
+      </NavList>
+      <OutletContainer>
+        <Outlet />
+      </OutletContainer>
+      <sidler>
         <NavBar />
-      </Footer>
+      </sidler>
+      <Following>
+        <NewFollowing />
+      </Following>
     </Container>
   );
 }
 
-const Container = styled.div``;
-const Footer = styled.div``;
+const Container = styled.div`
+  @media (min-width: 768px) {
+    display: grid;
+    grid-template-columns: 1fr 2.3fr 1.7fr;
+    grid-template-rows: auto;
+    grid-template-areas: "sidler outlet follow";
+    gap: 1rem;
+    background-color: rgba(0, 0, 0, 0.4);
+  }
+`;
+const NavList = styled.div`
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: white;
+  z-index: 1000;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  @media (min-width: 768px) {
+    display: none;
+  }
+`;
+const sidler = styled.div`
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  background-color: red;
+  z-index: 1000;
+  @media (min-width: 768px) {
+    position: static;
+    grid-area: sidler;
+    background-color: white;
+  }
+`;
+const OutletContainer = styled.div`
+  padding: 4rem 0;
+  @media (min-width: 768px) {
+    padding: 0;
+    grid-area: outlet;
+    max-height: 100vh;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+`;
+const Following = styled.div`
+  display: none;
+  @media (min-width: 768px) {
+    grid-area: follow;
+    display: flex;
+    flex-direction: column;
+    background-color: white;
+  }
+`;

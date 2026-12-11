@@ -1,21 +1,16 @@
 import { useState, useCallback, useEffect } from "react";
 import { fetchAPI } from "../APIs/fetchApi";
-
 export const useFeeds = () => {
-  const [feeds, setFeeds] = useState(null);
+  const [feeds, setFeeds] = useState([]); // [] instead of null, so .map is always safe
   const [isFetching, setFetching] = useState(true);
-  const [FetchError, setFetchError] = useState("");
+  const [fetchError, setFetchError] = useState(""); // camelCase: only components are capitalized
 
   const feedsRequest = useCallback(async (signal) => {
     try {
       setFetching(true);
       setFetchError("");
-      const data = await fetchAPI({
-        url: "feeds",
-        signal,
-        credentials: "include",
-      });
-      setFeeds(data?.payload);
+      const data = await fetchAPI({ url: "feeds", signal });
+      setFeeds(data?.payload ?? []);
     } catch (error) {
       if (error.name === "AbortError") return;
       setFetchError(error?.message);
@@ -30,5 +25,5 @@ export const useFeeds = () => {
     return () => controller.abort();
   }, [feedsRequest]);
 
-  return { feeds, isFetching, FetchError, refresh: () => feedsRequest() };
+  return { feeds, isFetching, fetchError, refresh: () => feedsRequest() };
 };

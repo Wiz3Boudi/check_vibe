@@ -1,13 +1,12 @@
 import styled from "styled-components";
-import { profile } from "../data/profile";
 import { Plus } from "lucide-react";
 
-export default function Avatar() {
+export default function Avatar({ src, alt }) {
   return (
     <AvatarCustom>
       <div>
         <div>
-          <Image src={profile?.avatarURL} alt={profile.avatarURL} />
+          <Image src={src} alt={alt} />
         </div>
         <button>
           <Plus />

@@ -9,7 +9,7 @@ export const fetchAPI = async ({
   credentials = "include",
   signal,
 }) => {
-  // console.clear();
+  console.clear();
   const options = {
     credentials,
     method,
