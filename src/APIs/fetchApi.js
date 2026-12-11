@@ -7,13 +7,13 @@ export const fetchAPI = async ({
   body,
   headers = {},
   credentials = "include",
+  signal,
 }) => {
-  console.clear();
-  console.log("hello");
-
+  // console.clear();
   const options = {
     credentials,
     method,
+    signal,
     headers: {
       "Content-Type": "application/json",
       ...headers,

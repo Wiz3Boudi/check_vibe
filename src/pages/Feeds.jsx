@@ -1,59 +1,16 @@
-import { useEffect, useState } from "react";
 import styled from "styled-components";
-import { fetchAPI } from "../APIs/fetchApi";
-import { useLogout } from "../hooks/useLogout";
+import { useFeeds } from "../hooks/useFeeds";
 import { useAuth } from "../contexts/Auth";
-import { useDeleteAccount } from "../hooks/useDeleteAccount";
 
 export default function Feeds() {
-  const { error, isClearing, message, clear } = useLogout();
-  const {
-    deleteUser,
-    deleteUserMessageError,
-    isDeletingUser,
-    deleteUserSuccessMessage,
-  } = useDeleteAccount();
-  console.log(deleteUserMessageError, deleteUserSuccessMessage, isDeletingUser);
-
-  const { user, onUserAuthenticate } = useAuth();
+  const { feeds, refresh, isFetching, FetchError } = useFeeds();
+  const { user } = useAuth();
+  console.log(feeds, FetchError, isFetching);
   console.log(user);
-
-  const [isLoading, setLoading] = useState(false);
-  useEffect(() => {
-    const f = async () => {
-      try {
-        setLoading(true);
-        const user = await fetchAPI({
-          url: "feeds",
-          credential: true,
-        });
-        onUserAuthenticate?.(user.payload);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    f();
-  }, []);
   return (
     <Container>
-      {isLoading ? (
-        <h1>Loading...</h1>
-      ) : (
-        <>
-          <Button
-            onClick={clear}
-            style={{
-              color: !user && "initial",
-              backgroundColor: !user && "#e2dbdb",
-            }}
-          >
-            {user ? "Log out" : "Login"}
-          </Button>
-          {user && <Button onClick={deleteUser}>Delete Account</Button>}
-        </>
-      )}
+      <h1>Hello</h1>
+      <Button onClick={refresh}> Load </Button>
     </Container>
   );
 }

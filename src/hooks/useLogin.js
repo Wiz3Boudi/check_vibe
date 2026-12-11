@@ -39,6 +39,7 @@ export const useLogin = () => {
       });
 
       onUserAuthenticate(user.payload);
+      localStorage.setItem("id", JSON.stringify(user.payload.id));
       navigate("/feeds", { replace: true });
     } catch (error) {
       setError(error.message || "Unable to login. Please try again.");
