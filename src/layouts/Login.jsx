@@ -13,273 +13,286 @@ export default function Login() {
   const { isLoading, handleFormSubmit, handleInputChange, error, formValues } =
     useLogin();
 
+  const isFormIncomplete =
+    !formValues.email.trim() || !formValues.password.trim();
+
+  const togglePasswordVisibility = () => setShowPassword((prev) => !prev);
+
   return (
-    <Container>
-      <Content>
-        <Header className="header">
+    <Page>
+      <LoginCard>
+        <Brand>
           <Logo width="80px" height="80px" />
-          <h1>VibeCheck</h1>
-          <p> Sgin in to sync your vibe.</p>
-        </Header>
-        <p className="chosse">Chosse login method you prefer</p>
-        <ContinueWith className="social">
-          <button aria-label="continue with google ">
-            <img src={google} />
+          <BrandName>VibeCheck</BrandName>
+          <p>Sign in to sync your vibe.</p>
+        </Brand>
+
+        <MethodHint>Choose the login method you prefer</MethodHint>
+
+        <SocialButtons>
+          <SocialButton type="button">
+            <GoogleIcon src={google} alt="" />
             Continue with Google
-          </button>
-          <button aria-label="continue with facebook ">
+          </SocialButton>
+          <FacebookButton type="button">
             <FaFacebook size={25} />
             Continue with Facebook
-          </button>
-        </ContinueWith>
-        <Pragraph className="or">Or</Pragraph>
-        <Form onSubmit={handleFormSubmit} className="form">
-          <label htmlFor="email">Email</label>
-          <EmailInputContainer>
-            <input
+          </FacebookButton>
+        </SocialButtons>
+
+        <Divider>Or</Divider>
+
+        <LoginForm onSubmit={handleFormSubmit}>
+          <Label htmlFor="email">Email</Label>
+          <InputWrapper>
+            <LeftIcon>
+              <Mail size={22} />
+            </LeftIcon>
+            <Input
               type="email"
-              placeholder="hello@checkvibe.com"
               id="email"
+              name="email"
+              autoComplete="email"
+              placeholder="hello@vibecheck.com"
               value={formValues.email}
               onChange={handleInputChange}
-              className="usenameInput"
+              required
             />
-            <EamilIconContainer>
-              <Mail size={22} />
-            </EamilIconContainer>
-          </EmailInputContainer>
+          </InputWrapper>
 
-          <label htmlFor="password">Password</label>
-          <PasswordInputContainer>
-            <input
+          <Label htmlFor="password">Password</Label>
+          <InputWrapper>
+            <LeftIcon>
+              <LockIcon size={20} />
+            </LeftIcon>
+            <Input
               type={showPassword ? "text" : "password"}
-              placeholder="••••••••"
               id="password"
+              name="password"
+              autoComplete="current-password"
+              placeholder="••••••••"
               value={formValues.password}
               onChange={handleInputChange}
+              required
             />
-            <LockIconContainer>
-              <LockIcon size={20} />
-            </LockIconContainer>
-            {showPassword ? (
-              <EyeCloseIconContainer
-                onClick={() => setShowPassword((prev) => !prev)}
-              >
-                <EyeOff size={20} />
-              </EyeCloseIconContainer>
-            ) : (
-              <EyeIconContainer
-                onClick={() => setShowPassword((prev) => !prev)}
-              >
-                <Eye size={20} />
-              </EyeIconContainer>
-            )}
-          </PasswordInputContainer>
-
-          <Link to="/forget-password" className="gorgetPassword">
-            Forget Password
-          </Link>
-          <p className="submit">
-            <button
-              type="submit"
-              disabled={!formValues.email.trim() && !formValues.password.trim()}
+            <PasswordToggle
+              type="button"
+              onClick={togglePasswordVisibility}
+              aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {isLoading ? "Login..." : "Sign in"}
-            </button>
-          </p>
+              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </PasswordToggle>
+          </InputWrapper>
+
+          <ForgotPasswordLink to="/forgot-password">
+            Forgot password?
+          </ForgotPasswordLink>
+
+          <SubmitButton type="submit" disabled={isFormIncomplete || isLoading}>
+            {isLoading ? "Signing in..." : "Sign in"}
+          </SubmitButton>
+
           <p>
-            Do not have an Account? <Link to="/sing-up"> Register </Link>{" "}
+            Don't have an account? <TextLink to="/sign-up">Register</TextLink>
           </p>
+
           {error && (
             <ErrorModal>
-              <p style={{ color: "red" }}>{error}</p>
+              <ErrorMessage>{error}</ErrorMessage>
             </ErrorModal>
           )}
-        </Form>
-      </Content>
-    </Container>
+        </LoginForm>
+      </LoginCard>
+    </Page>
   );
 }
-const Container = styled.div``;
-const Content = styled.div`
+
+/* ---------- Layout ---------- */
+
+const Page = styled.main``;
+
+const LoginCard = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1rem;
-  padding: 1rem;
-  background-color: var(--background);
   margin: 1rem;
+  padding: 1rem 1rem 2rem;
   border-radius: 20px;
-  padding-bottom: 2rem;
-  a {
-    color: var(--on-primary-fixed-variant);
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-  .chosse {
-    display: none;
-  }
+  background-color: var(--background);
+
   @media (min-width: 768px) {
-    .chosse {
-      display: block;
-    }
     display: grid;
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto;
     grid-template-areas:
-      "header chosse"
-      "header social"
-      "header or"
-      "header form";
+      "brand hint"
+      "brand social"
+      "brand divider"
+      "brand form";
+    justify-items: center;
   }
-  .header {
-    grid-area: header;
-    display: flex;
-    flex-direction: column;
-  }
-  .social {
-    grid-area: social;
-  }
-  .or {
-    grid-area: or;
-    text-align: center;
-  }
-  .form {
-    grid-area: form;
-  }
-  .chosse {
-    gird-area: chosse;
+`;
+
+/* ---------- Header ---------- */
+
+const Brand = styled.header`
+  grid-area: brand;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+`;
+
+const BrandName = styled.h1`
+  color: #5516be;
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 56px;
+  letter-spacing: -0.02em;
+`;
+
+/* ---------- Social login ---------- */
+
+const MethodHint = styled.p`
+  display: none;
+
+  @media (min-width: 768px) {
+    display: block;
+    grid-area: hint;
     margin-top: 20px;
     text-align: center;
   }
-  padding: 0;
-  gap: 1rem;
 `;
-const Header = styled(Content)`
-  h1 {
-    color: #5516be;
-    font-size: 48px;
-    line-height: 56px;
-    letter-spacing: -0.02em;
-    font-weight: 800;
-  }
-`;
-const ContinueWith = styled.div`
+
+const SocialButtons = styled.div`
+  grid-area: social;
   display: flex;
   flex-direction: column;
   gap: 1rem;
   width: 90%;
-  button {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 5px;
-    padding: 0.9rem 0;
-    border-radius: 20px;
-    font-size: 1.1rem;
-    cursor: pointer;
-    border: 2px solid var(--input-border-color);
-  }
-  button:first-child img {
-    width: 50px;
-  }
-  button:last-child {
-    background-color: #1e60f0;
-    color: white;
-    border: none;
-  }
-  button:last-child svg {
-    margin-bottom: 2px;
-  }
 `;
-const Form = styled.form`
+
+const SocialButton = styled.button`
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  padding: 0.9rem 0;
+  border: 2px solid var(--input-border-color);
+  border-radius: 20px;
+  font-size: 1.1rem;
+  cursor: pointer;
+`;
+
+const FacebookButton = styled(SocialButton)`
+  border: none;
+  background-color: #1e60f0;
+  color: white;
+`;
+
+const GoogleIcon = styled.img`
+  width: 50px;
+`;
+
+const Divider = styled.p`
+  grid-area: divider;
+  text-align: center;
+`;
+
+/* ---------- Form ---------- */
+
+const LoginForm = styled.form`
+  grid-area: form;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
   gap: 10px;
   width: 90%;
   position: relative;
-  label {
-    align-self: start;
-  }
-  input {
-    width: 100%;
-    height: 50px;
-    font-size: 1.2rem;
-    border: 2px solid var(--input-border-color);
-    background-color: var(--input-background);
-    outline: none;
-    padding-left: 36px;
-    padding-right: 20px;
-    box-sizing: border-box;
-    color: var(--text-secondary-color);
-    border-radius: 20px;
-    &:focus {
-      border-color: var(--primary);
-    }
-  }
-  .username {
-    padding: 0 10px;
-  }
-  button {
-    position: absolute;
-    top: 12px;
-    background: none;
-    border: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: fit-content;
-  }
-  .submit {
-    height: 50px;
-    border-radius: 20px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    background-color: #6d3bd7;
-    transition: background-color 1s ease;
-    &:hover {
-      text-decoration: none;
-      background-color: #9468f3;
-    }
-    button {
-      position: static;
-      color: white;
-      font-size: 1.1rem;
-      font-weight: 700;
-      width: 100%;
-      height: 100%;
-      border-radius: 20px;
-      cursor: pointer;
-    }
-  }
-  .gorgetPassword {
-    display: flex;
-    text-align: right;
-  }
-  svg {
-    cursor: pointer;
-  }
 `;
-const Pragraph = styled.p``;
-const EmailInputContainer = styled.div`
-  width: 100%;
+
+const Label = styled.label`
+  align-self: flex-start;
+`;
+
+const InputWrapper = styled.div`
   position: relative;
+  width: 100%;
 `;
-const PasswordInputContainer = styled(EmailInputContainer)``;
-const EyeIconContainer = styled.button`
-  right: 10px;
+
+const Input = styled.input`
+  box-sizing: border-box;
+  width: 100%;
+  height: 50px;
+  padding: 0 44px;
+  border: 2px solid var(--input-border-color);
+  border-radius: 20px;
+  background-color: var(--input-background);
+  color: var(--text-secondary-color);
+  font-size: 1.2rem;
+  outline: none;
+
+  &:focus {
+    border-color: var(--primary);
+  }
 `;
-const EyeCloseIconContainer = styled.button`
-  right: 10px;
+
+const inputAdornment = `
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
 `;
-const EamilIconContainer = styled.button`
-  left: 10px;
+
+const LeftIcon = styled.span`
+  ${inputAdornment}
+  left: 14px;
+  pointer-events: none;
 `;
-const LockIconContainer = styled.button`
-  left: 10px;
+
+const PasswordToggle = styled.button`
+  ${inputAdornment}
+  right: 14px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+`;
+
+const TextLink = styled(Link)`
+  color: var(--on-primary-fixed-variant);
+
+  &:hover {
+    text-decoration: underline;
+  }
+`;
+
+const ForgotPasswordLink = styled(TextLink)`
+  align-self: flex-end;
+`;
+
+const SubmitButton = styled.button`
+  width: 100%;
+  height: 50px;
+  border: none;
+  border-radius: 20px;
+  background-color: #6d3bd7;
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 1s ease;
+
+  &:hover:not(:disabled) {
+    background-color: #9468f3;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+`;
+
+const ErrorMessage = styled.p`
+  color: red;
 `;

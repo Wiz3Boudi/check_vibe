@@ -44,7 +44,7 @@ export const useCreateAccount = () => {
         credentials: "include",
       });
 
-      onUserAuthenticate(user.payload);
+      onUserAuthenticate?.(user?.payload);
       localStorage.setItem("id", JSON.stringify(user.payload.id));
       navigate("/feeds", { replace: true });
     } catch (error) {

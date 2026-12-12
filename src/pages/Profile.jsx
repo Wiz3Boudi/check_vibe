@@ -2,102 +2,112 @@ import { useParams } from "react-router-dom";
 import { useProfile } from "../hooks/useProfile";
 import { Icons } from "../data/icons";
 import { Share, Pen, Plus } from "lucide-react";
-import Avatar from "../components/Avatar";
-
 import styled from "styled-components";
 import { useEffect, useState } from "react";
+import Avatar from "../components/Avatar";
+import EditProfile from "../components/UI/EditProfile";
+import { useAuth } from "../contexts/Auth";
 
 export default function Profile() {
-  const { userId } = useParams();
-  const { refresh, error, profile, isLoading } = useProfile(userId);
-  const [currentUserId, setCurrentUserId] = useState(null);
-  const [category, setCategory] = useState("all");
+  const { user } = useAuth();
 
-  console.log(profile);
-
-  useEffect(() => {
+  const [loggedInUserId, setLoggedInUserId] = useState(() => {
     const id = localStorage.getItem("id");
-    setCurrentUserId(JSON.parse(id));
-  }, [userId]);
-
-  if (isLoading) {
-    return <h1>Loading</h1>;
-  }
-  if (error) {
-    <p>{error}</p>;
-  }
+    return JSON.parse(id);
+  });
+  const { userId } = useParams();
+  const all = useProfile(userId);
+  useEffect(() => {
+    all.refresh();
+  }, [user, userId]);
 
   return (
     <Container>
-      <AvatarSection>
-        <Avatar src={`/profile/avatarURL.jpg`} alt={profile?.name}>
-          <AddButton type="button">
-            <Plus size={16} />
-          </AddButton>
-        </Avatar>
-      </AvatarSection>
+      {all.isLoading ? (
+        <h1>Loading</h1>
+      ) : all.error ? (
+        <div>
+          <p>{all.error}</p>
+          <button type="button" onClick={all.refresh}>
+            Retry
+          </button>
+        </div>
+      ) : (
+        <>
+          {all.isOpen && (
+            <EditProfile handelClose={all.handelClose} profile={all.profile} />
+          )}
+          <AvatarSection>
+            <Avatar src={`/profile/avatarURL.jpg`} alt={user?.bio}>
+              <AddButton type="button">
+                <Plus size={16} />
+              </AddButton>
+            </Avatar>
+          </AvatarSection>
 
-      <UserInfo>
-        <Name>{profile?.name}</Name>
-        <UsernameHandle type="button">{profile?.username}</UsernameHandle>
-        <Bio>{profile?.id}</Bio>
-      </UserInfo>
+          <UserInfo>
+            <Name>{user?.name}</Name>
+            <UsernameHandle type="button">{user?.username}</UsernameHandle>
+            <Bio>{user?.bio || ""}</Bio>
+          </UserInfo>
 
-      <Connections>
-        <StatBox>
-          <StatCount>{0}</StatCount>
-          <StatLabel>POSTS</StatLabel>
-        </StatBox>
-        <StatBox>
-          <StatCount>{profile.followersCount.toLocaleString()}</StatCount>
-          <StatLabel>FOLLOWERS</StatLabel>
-        </StatBox>
-        <StatBox>
-          <StatCount>{profile.followingCount.toLocaleString()}</StatCount>
-          <StatLabel>FOLLOWING</StatLabel>
-        </StatBox>
-      </Connections>
+          <Connections>
+            <StatBox>
+              <StatCount>{0}</StatCount>
+              <StatLabel>POSTS</StatLabel>
+            </StatBox>
+            <StatBox>
+              <StatCount>{user?.followersCount.toLocaleString()}</StatCount>
+              <StatLabel>FOLLOWERS</StatLabel>
+            </StatBox>
+            <StatBox>
+              <StatCount>{user?.followingCount.toLocaleString()}</StatCount>
+              <StatLabel>FOLLOWING</StatLabel>
+            </StatBox>
+          </Connections>
 
-      <ProfileOptions>
-        {currentUserId === profile.id && (
-          <OptionButton type="button">
-            <Pen size={18} /> <span>Edit Profile</span>
-          </OptionButton>
-        )}
-        <OptionButton type="button">
-          <Share size={18} /> <span>Share Profile</span>
-        </OptionButton>
-      </ProfileOptions>
+          <ProfileOptions>
+            {loggedInUserId === user?.id && (
+              <OptionButton type="button" onClick={all.handelClose}>
+                <Pen size={18} /> <span>Edit Profile</span>
+              </OptionButton>
+            )}
+            <OptionButton type="button">
+              <Share size={18} /> <span>Share Profile</span>
+            </OptionButton>
+          </ProfileOptions>
 
-      <PostsSection>
-        <CategoryTabs>
-          {Icons?.map((Item) => (
-            <TabButton
-              key={Item.id}
-              $active={Item.id === category}
-              onClick={() => setCategory(Item.id)}
-            >
-              <Item.icon />
-            </TabButton>
-          ))}
-        </CategoryTabs>
+          <PostsSection>
+            <CategoryTabs>
+              {Icons?.map((Item) => (
+                <TabButton
+                  key={Item.id}
+                  $active={Item.id === all.category}
+                  onClick={() => all.handleCategories(Item.id)}
+                >
+                  <Item.icon />
+                </TabButton>
+              ))}
+            </CategoryTabs>
 
-        {/* <ImageGrid>
+            {/* <ImageGrid>
           {displayedImages.map((img, index) => (
             <PostCard key={`${img}-${index}`}>
               <img src={img} alt="User post content" />
             </PostCard>
           ))}
         </ImageGrid> */}
-      </PostsSection>
+          </PostsSection>
 
-      {/* {isOpen && (
+          {/* {isOpen && (
         <EditProfile
           handleClose={handleClose}
           userHandleClick={userHandleClick}
           info={info}
         />
       )} */}
+        </>
+      )}
     </Container>
   );
 }

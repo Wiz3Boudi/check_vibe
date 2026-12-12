@@ -13,9 +13,9 @@ export default function MainLayout() {
       <OutletContainer>
         <Outlet />
       </OutletContainer>
-      <sidler>
+      <Sidler>
         <NavBar />
-      </sidler>
+      </Sidler>
       <Following>
         <NewFollowing />
       </Following>
@@ -47,11 +47,11 @@ const NavList = styled.div`
     display: none;
   }
 `;
-const sidler = styled.div`
+const Sidler = styled.div`
   position: fixed;
   bottom: 0;
   width: 100%;
-  background-color: red;
+  background-color: white;
   z-index: 1000;
   @media (min-width: 768px) {
     position: static;
