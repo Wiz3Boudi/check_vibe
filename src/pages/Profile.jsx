@@ -7,11 +7,12 @@ import EditProfile from "../components/UI/EditProfile";
 import { useAuth } from "../contexts/Auth";
 import { useProfile } from "../hooks/useProfile";
 import { Icons } from "../data/icons";
-import image from "../assets/default.jpg";
+import { useDeleteAccount } from "../hooks/useDeleteAccount";
 
 export default function Profile() {
   const { userId } = useParams();
-  const { onUserAuthenticate } = useAuth();
+  const { deleteUser } = useDeleteAccount();
+  const { onUserAuthenticate, logout } = useAuth();
   const { profile, setProfile, refresh, error, isOwner, isLoading } =
     useProfile(userId);
   const [isEditOpen, setEditOpen] = useState(false);
@@ -48,17 +49,18 @@ export default function Profile() {
 
   return (
     <Container>
+      <button onClick={deleteUser}>deleteUser</button>
       {isOwner && isEditOpen && (
         <EditProfile
           info={profile}
           handleClose={closeEdit}
           userHandleClick={handleSave}
-          src={image}
+          src={profile?.avatarUrl}
         />
       )}
 
       <AvatarSection>
-        <Avatar src={image} alt={profile.name}>
+        <Avatar src={profile?.avatarUrl} alt={profile.name}>
           {isOwner && (
             <AddButton
               type="button"

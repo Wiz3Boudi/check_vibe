@@ -7,10 +7,12 @@ import {
   useState,
 } from "react";
 import { fetchAPI } from "../APIs/fetchApi";
+import { useNavigate } from "react-router-dom";
 
 export const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
+  const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [isAuthenticating, setAuthenticating] = useState(true);
   const [authError, setAuthError] = useState("");
@@ -43,6 +45,7 @@ export const AuthProvider = ({ children }) => {
   const logout = useCallback(async () => {
     try {
       await fetchAPI({ url: "logout", method: "POST" });
+      // navigate("/login", { replace: true });
     } catch (error) {
       setAuthError(error.message || "Logout failed. Please try again.");
       return;

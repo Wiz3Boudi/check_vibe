@@ -1,35 +1,28 @@
 import { Link, useLocation } from "react-router-dom";
 import styled from "styled-components";
 import { navItems } from "../../data/navItem.js";
-import { useEffect, useState } from "react";
+import { useAuth } from "../../contexts/Auth.jsx";
 
 export default function Nav() {
-  const location = useLocation();
-  const [id, setId] = useState(null);
-
-  useEffect(() => {
-    const userId = localStorage.getItem("id");
-    setId(JSON.parse(userId));
-  });
+  const { pathname } = useLocation();
+  const { user } = useAuth();
+  const currentUser = user;
 
   return (
     <Container>
       <List>
         {navItems.map(({ path, label, icon: Icon }) => {
-          const isActive =
-            location.pathname === path || location.pathname === `${path}/${id}`;
+          const isProfile = path === "/profile";
+          const to = isProfile
+            ? currentUser
+              ? `/profile/${currentUser.id}`
+              : "/login"
+            : path;
+          const isActive = pathname === to;
+
           return (
             <li key={path}>
-              <StyledLink
-                to={
-                  path === "/profile" && id
-                    ? `/profile/${id}`
-                    : path === "/profile" && !id
-                      ? "/login"
-                      : path
-                }
-                $isActive={isActive}
-              >
+              <StyledLink to={to} $isActive={isActive}>
                 <Icon size={24} />
                 <span>{label}</span>
               </StyledLink>

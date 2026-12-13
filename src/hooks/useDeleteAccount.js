@@ -24,7 +24,7 @@ export const useDeleteAccount = () => {
       setDeleteUserSuccessMessage(payload.message);
       onUserAuthenticate?.(null);
       localStorage.removeItem("id");
-      navigate("/sing-up", { replace: true });
+      navigate("/same", { replace: true });
     } catch (error) {
       setDeleteUserMessageError(error.message);
     } finally {

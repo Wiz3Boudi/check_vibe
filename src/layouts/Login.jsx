@@ -102,7 +102,7 @@ export default function Login() {
           </SubmitButton>
 
           <p>
-            Don't have an account? <TextLink to="/sign-up">Register</TextLink>
+            Don't have an account? <TextLink to="/same">Register</TextLink>
           </p>
 
           {error && (
