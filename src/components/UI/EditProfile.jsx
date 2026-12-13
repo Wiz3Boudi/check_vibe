@@ -2,14 +2,21 @@ import styled from "styled-components";
 import { X, Camera } from "lucide-react";
 import { useEditProfile } from "../../hooks/useEditProfile";
 
-export default function EditProfile({ handelClose, profile }) {
-  const all = useEditProfile(profile, handelClose);
+export default function EditProfile({
+  info,
+  handleClose,
+  userHandleClick,
+  src,
+}) {
+  const { form, handleInputChange, handleSubmit, error, isSubmitting } =
+    useEditProfile(info, { onClose: handleClose, onSave: userHandleClick });
+
   return (
     <Container>
       <Content>
         <Header>
           <h1>Edit Profile</h1>
-          <button type="button" onClick={handelClose}>
+          <button type="button" onClick={handleClose} aria-label="Close">
             <X />
           </button>
         </Header>
@@ -17,46 +24,41 @@ export default function EditProfile({ handelClose, profile }) {
 
         <Main>
           <AvatarSection>
-            <Image src={`/profile/avatarURL.jpg`} alt="avatar" />
-            <Label htmlFor="upload">
+            {src && <Image src={src} alt={info.name} />}
+            <Label htmlFor="upload" aria-label="Upload photo">
               <Camera size={26} />
             </Label>
             <HiddenInput type="file" id="upload" accept="image/*" />
           </AvatarSection>
 
-          <Form onSubmit={all.submit}>
+          <Form onSubmit={handleSubmit}>
             <InputLabel htmlFor="name">FULL NAME</InputLabel>
             <Input
               type="text"
               id="name"
-              value={all?.form?.name || ""}
-              onChange={all.handleInputChange}
+              value={form.name}
+              onChange={handleInputChange}
             />
-            {/* {error.name && <ErrorText>{error.name}</ErrorText>} */}
 
             <InputLabel htmlFor="username">USERNAME HANDLE</InputLabel>
             <Input
               type="text"
               id="username"
-              value={all?.form?.username || ""}
-              onChange={all.handleInputChange}
+              value={form.username}
+              onChange={handleInputChange}
             />
-            {/* {error.username && <ErrorText>{error.username}</ErrorText>} */}
 
             <InputLabel htmlFor="bio">BIO</InputLabel>
-            <Bio
-              id="bio"
-              value={all?.form?.bio || ""}
-              onChange={all.handleInputChange}
-            />
-            {/* {error.bio && <ErrorText>{error.bio}</ErrorText>} */}
+            <Bio id="bio" value={form.bio} onChange={handleInputChange} />
+
+            {error && <ErrorText role="alert">{error}</ErrorText>}
 
             <ButtonsContainer>
-              <Button type="button" onClick={handelClose}>
+              <Button type="button" onClick={handleClose}>
                 Cancel
               </Button>
-              <Button type="submit" $primary>
-                {all.isSubmitting ? "saving..." : "save"}
+              <Button type="submit" $primary disabled={isSubmitting}>
+                {isSubmitting ? "Saving..." : "Save"}
               </Button>
             </ButtonsContainer>
           </Form>
@@ -241,5 +243,10 @@ const Button = styled.button`
 
   &:hover {
     opacity: 0.9;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 `;

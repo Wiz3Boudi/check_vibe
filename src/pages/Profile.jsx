@@ -1,113 +1,116 @@
+import { useState } from "react";
 import { useParams } from "react-router-dom";
-import { useProfile } from "../hooks/useProfile";
-import { Icons } from "../data/icons";
 import { Share, Pen, Plus } from "lucide-react";
 import styled from "styled-components";
-import { useEffect, useState } from "react";
 import Avatar from "../components/Avatar";
 import EditProfile from "../components/UI/EditProfile";
 import { useAuth } from "../contexts/Auth";
+import { useProfile } from "../hooks/useProfile";
+import { Icons } from "../data/icons";
+import image from "../assets/default.jpg";
 
 export default function Profile() {
-  const { user } = useAuth();
-
-  const [loggedInUserId, setLoggedInUserId] = useState(() => {
-    const id = localStorage.getItem("id");
-    return JSON.parse(id);
-  });
   const { userId } = useParams();
-  const all = useProfile(userId);
-  useEffect(() => {
-    all.refresh();
-  }, [user, userId]);
+  const { onUserAuthenticate } = useAuth();
+  const { profile, setProfile, refresh, error, isOwner, isLoading } =
+    useProfile(userId);
+  const [isEditOpen, setEditOpen] = useState(false);
+  const [category, setCategory] = useState(Icons[0]?.id);
+
+  const openEdit = () => setEditOpen(true);
+  const closeEdit = () => setEditOpen(false);
+
+  const handleSave = (updated) => {
+    setProfile((prev) => ({ ...prev, ...updated }));
+    if (isOwner) onUserAuthenticate?.((prev) => ({ ...prev, ...updated }));
+  };
+
+  if (isLoading) return <h1>Loading...</h1>;
+
+  if (error) {
+    return (
+      <div>
+        <p>{error}</p>
+        <button type="button" onClick={refresh}>
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  if (!profile) return <h3>User not found.</h3>;
+
+  const stats = [
+    { label: "POSTS", value: profile.postsCount },
+    { label: "FOLLOWERS", value: profile.followersCount },
+    { label: "FOLLOWING", value: profile.followingCount },
+  ];
 
   return (
     <Container>
-      {all.isLoading ? (
-        <h1>Loading</h1>
-      ) : all.error ? (
-        <div>
-          <p>{all.error}</p>
-          <button type="button" onClick={all.refresh}>
-            Retry
-          </button>
-        </div>
-      ) : (
-        <>
-          {all.isOpen && (
-            <EditProfile handelClose={all.handelClose} profile={all.profile} />
-          )}
-          <AvatarSection>
-            <Avatar src={`/profile/avatarURL.jpg`} alt={user?.bio}>
-              <AddButton type="button">
-                <Plus size={16} />
-              </AddButton>
-            </Avatar>
-          </AvatarSection>
-
-          <UserInfo>
-            <Name>{user?.name}</Name>
-            <UsernameHandle type="button">{user?.username}</UsernameHandle>
-            <Bio>{user?.bio || ""}</Bio>
-          </UserInfo>
-
-          <Connections>
-            <StatBox>
-              <StatCount>{0}</StatCount>
-              <StatLabel>POSTS</StatLabel>
-            </StatBox>
-            <StatBox>
-              <StatCount>{user?.followersCount.toLocaleString()}</StatCount>
-              <StatLabel>FOLLOWERS</StatLabel>
-            </StatBox>
-            <StatBox>
-              <StatCount>{user?.followingCount.toLocaleString()}</StatCount>
-              <StatLabel>FOLLOWING</StatLabel>
-            </StatBox>
-          </Connections>
-
-          <ProfileOptions>
-            {loggedInUserId === user?.id && (
-              <OptionButton type="button" onClick={all.handelClose}>
-                <Pen size={18} /> <span>Edit Profile</span>
-              </OptionButton>
-            )}
-            <OptionButton type="button">
-              <Share size={18} /> <span>Share Profile</span>
-            </OptionButton>
-          </ProfileOptions>
-
-          <PostsSection>
-            <CategoryTabs>
-              {Icons?.map((Item) => (
-                <TabButton
-                  key={Item.id}
-                  $active={Item.id === all.category}
-                  onClick={() => all.handleCategories(Item.id)}
-                >
-                  <Item.icon />
-                </TabButton>
-              ))}
-            </CategoryTabs>
-
-            {/* <ImageGrid>
-          {displayedImages.map((img, index) => (
-            <PostCard key={`${img}-${index}`}>
-              <img src={img} alt="User post content" />
-            </PostCard>
-          ))}
-        </ImageGrid> */}
-          </PostsSection>
-
-          {/* {isOpen && (
+      {isOwner && isEditOpen && (
         <EditProfile
-          handleClose={handleClose}
-          userHandleClick={userHandleClick}
-          info={info}
+          info={profile}
+          handleClose={closeEdit}
+          userHandleClick={handleSave}
+          src={image}
         />
-      )} */}
-        </>
       )}
+
+      <AvatarSection>
+        <Avatar src={image} alt={profile.name}>
+          {isOwner && (
+            <AddButton
+              type="button"
+              onClick={openEdit}
+              aria-label="Change photo"
+            >
+              <Plus size={16} />
+            </AddButton>
+          )}
+        </Avatar>
+      </AvatarSection>
+
+      <UserInfo>
+        <Name>{profile.name}</Name>
+        <Username>{profile.username}</Username>
+        <Bio>{profile.bio}</Bio>
+      </UserInfo>
+
+      <Connections>
+        {stats.map(({ label, value }) => (
+          <StatBox key={label}>
+            <StatCount>{(value ?? 0).toLocaleString()}</StatCount>
+            <StatLabel>{label}</StatLabel>
+          </StatBox>
+        ))}
+      </Connections>
+
+      <ProfileOptions>
+        {isOwner && (
+          <OptionButton type="button" onClick={openEdit}>
+            <Pen size={18} /> <span>Edit Profile</span>
+          </OptionButton>
+        )}
+        <OptionButton type="button">
+          <Share size={18} /> <span>Share Profile</span>
+        </OptionButton>
+      </ProfileOptions>
+
+      <PostsSection>
+        <CategoryTabs>
+          {Icons.map((item) => (
+            <TabButton
+              key={item.id}
+              type="button"
+              $active={item.id === category}
+              onClick={() => setCategory(item.id)}
+            >
+              <item.icon />
+            </TabButton>
+          ))}
+        </CategoryTabs>
+      </PostsSection>
     </Container>
   );
 }
@@ -161,13 +164,10 @@ const Name = styled.h2`
   margin: 0;
 `;
 
-const UsernameHandle = styled.button`
-  background: none;
-  border: none;
+const Username = styled.span`
   color: var(--primary, #8a2be2);
   font-size: 0.95rem;
   font-weight: 500;
-  cursor: pointer;
 `;
 
 const Bio = styled.p`
@@ -231,9 +231,6 @@ const OptionButton = styled.button`
 
 const PostsSection = styled.div`
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
 `;
 
 const CategoryTabs = styled.div`
@@ -256,26 +253,4 @@ const TabButton = styled.button`
   border-bottom: 2px solid
     ${(props) => (props.$active ? "var(--primary, #8a2be2)" : "transparent")};
   transition: all 0.2s ease;
-`;
-
-const ImageGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-`;
-
-const PostCard = styled.div`
-  aspect-ratio: 1 / 1;
-  overflow: hidden;
-  cursor: pointer;
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.25s ease-in-out;
-
-    &:hover {
-      transform: scale(1.05);
-    }
-  }
 `;

@@ -1,14 +1,13 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect } from "react";
 import { fetchAPI } from "../APIs/fetchApi";
-import { useProfile } from "./useProfile";
-import { useAuth } from "../contexts/Auth";
 
-export const useEditProfile = (profile, handleClose) => {
-  const { user, onUserAuthenticate } = useAuth();
-  const { refresh } = useProfile(profile?.id);
-
-  const { copyOfNewUser, setCopyOfNewUser } = useState(user);
-  const [errorMessage, setErrorMessage] = useState("");
+export const useEditProfile = (profile, { onSave, onClose }) => {
+  const [form, setForm] = useState({
+    name: profile.name ?? "",
+    username: profile.username ?? "",
+    bio: profile.bio ?? "",
+  });
+  const [error, setError] = useState("");
   const [isSubmitting, setSubmitting] = useState(false);
   const controllerRef = useRef(null);
 
@@ -16,24 +15,22 @@ export const useEditProfile = (profile, handleClose) => {
 
   const handleInputChange = (e) => {
     const { id, value } = e.target;
-    setCopyOfNewUser((prev) => ({ ...prev, [id]: value }));
-    if (errorMessage) {
-      setErrorMessage("");
-    }
+    setForm((prev) => ({ ...prev, [id]: value }));
+    if (error) setError("");
   };
 
-  const submit = useCallback(async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (isSubmitting) return;
 
     const body = {
-      name: copyOfNewUser.name.trim(),
-      username: copyOfNewUser.username.trim(),
-      bio: copyOfNewUser.bio.trim(),
+      name: form.name.trim(),
+      username: form.username.trim(),
+      bio: form.bio.trim(),
     };
+
     if (!body.name || !body.username) {
-      setErrorMessage("Name and username are required.");
-      return;
+      return setError("Name and username are required.");
     }
 
     controllerRef.current?.abort();
@@ -42,33 +39,28 @@ export const useEditProfile = (profile, handleClose) => {
 
     try {
       setSubmitting(true);
-      setErrorMessage("");
+      setError("");
       const data = await fetchAPI({
         method: "PATCH",
-        url: `edit/profile`,
+        url: "edit/profile",
         body,
         signal: controller.signal,
       });
-      onUserAuthenticate?.(data.payload);
-      handleClose();
-    } catch (error) {
-      if (error.name === "AbortError") return;
-      setErrorMessage(error.message);
-      console.log(error);
+      onSave?.(data.payload);
+      onClose?.();
+    } catch (err) {
+      if (err.name === "AbortError") return;
+      setError(err.message);
     } finally {
       if (!controller.signal.aborted) setSubmitting(false);
     }
-  }, []);
+  };
 
   return {
-    form: {
-      username: copyOfNewUser?.name,
-      name: copyOfNewUser?.name,
-      bio: copyOfNewUser?.bio,
-    },
+    form,
     handleInputChange,
-    submit,
-    errorMessage,
+    handleSubmit,
+    error,
     isSubmitting,
   };
 };

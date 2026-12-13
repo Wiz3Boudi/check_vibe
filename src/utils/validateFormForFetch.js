@@ -1,7 +1,7 @@
 export const validateSignupForm = ({ email, name, password }) => {
   if (!name.trim()) return "Name is required.";
   if (!email.trim()) return "A valid email is required.";
-  if (!password.trim()) return "Place enter valid password.";
+  if (!password.trim()) return "Please enter a valid password.";
   return null;
 };
 

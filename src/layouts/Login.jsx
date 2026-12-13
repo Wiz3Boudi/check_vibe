@@ -7,16 +7,25 @@ import { FaFacebook } from "react-icons/fa6";
 import { Mail, LockIcon, EyeOff, Eye } from "lucide-react";
 import ErrorModal from "../components/ErrorsModal";
 import { useLogin } from "../hooks/useLogin";
+import { useAuth } from "../contexts/Auth";
+import { useNavigate } from "react-router-dom";
 
 export default function Login() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
   const [showPassword, setShowPassword] = useState(false);
-  const { isLoading, handleFormSubmit, handleInputChange, error, formValues } =
+  const { formValues, isLoading, error, handleFormInput, handelFormSubmit } =
     useLogin();
 
   const isFormIncomplete =
     !formValues.email.trim() || !formValues.password.trim();
 
   const togglePasswordVisibility = () => setShowPassword((prev) => !prev);
+
+  if (user) {
+    navigate(-1, { replace: true });
+  }
 
   return (
     <Page>
@@ -42,7 +51,7 @@ export default function Login() {
 
         <Divider>Or</Divider>
 
-        <LoginForm onSubmit={handleFormSubmit}>
+        <LoginForm onSubmit={handelFormSubmit}>
           <Label htmlFor="email">Email</Label>
           <InputWrapper>
             <LeftIcon>
@@ -55,7 +64,7 @@ export default function Login() {
               autoComplete="email"
               placeholder="hello@vibecheck.com"
               value={formValues.email}
-              onChange={handleInputChange}
+              onChange={handleFormInput}
               required
             />
           </InputWrapper>
@@ -72,7 +81,7 @@ export default function Login() {
               autoComplete="current-password"
               placeholder="••••••••"
               value={formValues.password}
-              onChange={handleInputChange}
+              onChange={handleFormInput}
               required
             />
             <PasswordToggle

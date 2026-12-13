@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 export default function Nav() {
   const location = useLocation();
   const [id, setId] = useState(null);
-  console.log(id);
 
   useEffect(() => {
     const userId = localStorage.getItem("id");
