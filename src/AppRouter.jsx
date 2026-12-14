@@ -8,8 +8,8 @@ import Messages from "./pages/Messages";
 import SearchExplore from "./pages/SearchExplore";
 import Reels from "./pages/Reels";
 import Notifications from "./pages/Notification";
-import Publish from "./pages/Publish";
 import Profile from "./pages/Profile";
+import CreatePost from "./pages/CreatePost";
 
 export default function AppRouter() {
   return (
@@ -24,7 +24,7 @@ export default function AppRouter() {
         <Route path="/messages" element={<Messages />} />
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/profile/:userId" element={<Profile />} />
-        <Route path="/post/story" element={<Publish />} />
+        <Route path="/post" element={<CreatePost />} />
       </Route>
     </Routes>
   );
