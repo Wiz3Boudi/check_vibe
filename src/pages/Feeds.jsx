@@ -3,7 +3,7 @@ import { useFeeds } from "../hooks/useFeeds";
 
 export default function Feeds() {
   const { feeds, refresh, isFetching, fetchError } = useFeeds();
-  console.log(feeds);
+  // console.log(feeds);
   // console.log(feeds, fetchError, isFetching);
   return (
     <Container>
