@@ -5,7 +5,6 @@ import { useAuth } from "../contexts/Auth";
 
 export function useAuthForm({ url, initialValues, validate, fallbackError }) {
   const { onUserAuthenticate, user } = useAuth();
-  console.log(user);
   const navigate = useNavigate();
 
   const [formValues, setFormValues] = useState(initialValues);

@@ -16,7 +16,7 @@ export default function AppRouter() {
     <Routes>
       <Route path="/" element={<Onboarding />} />
       <Route path="/login" element={<Login />} />
-      <Route path="/same" element={<CreateAccount />} />
+      <Route path="/sing-up" element={<CreateAccount />} />
       <Route element={<MainLayout />}>
         <Route path="/feeds" element={<Feeds />} />
         <Route path="/search-explore" element={<SearchExplore />} />

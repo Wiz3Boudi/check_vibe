@@ -1,6 +1,6 @@
 import styled from "styled-components";
 import Logo from "../components/Logo";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FaFacebook } from "react-icons/fa6";
 import { Mail, Lock, EyeOff, Eye } from "lucide-react";
 import ErrorsModal from "../components/ErrorsModal";
@@ -11,8 +11,6 @@ import { useAuth } from "../contexts/Auth";
 export default function CreateAccount() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
-  const from = location.state?.from;
 
   const [showPassword, setShowPassword] = useState(false);
   const { formValues, isLoading, error, handleFormInput, handelFormSubmit } =
@@ -22,9 +20,9 @@ export default function CreateAccount() {
 
   useEffect(() => {
     if (user) {
-      navigate(from ?? "/feeds", { replace: true });
+      navigate("/feeds", { replace: true });
     }
-  }, []);
+  }, [user]);
 
   return (
     <main>

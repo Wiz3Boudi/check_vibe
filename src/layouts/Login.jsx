@@ -24,7 +24,7 @@ export default function Login() {
   const togglePasswordVisibility = () => setShowPassword((prev) => !prev);
 
   if (user) {
-    navigate(-1, { replace: true });
+    navigate("/feeds", { replace: true });
   }
 
   return (
@@ -102,7 +102,7 @@ export default function Login() {
           </SubmitButton>
 
           <p>
-            Don't have an account? <TextLink to="/same">Register</TextLink>
+            Don't have an account? <TextLink to="/sing-up">Register</TextLink>
           </p>
 
           {error && (
