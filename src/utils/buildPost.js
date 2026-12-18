@@ -1,7 +1,7 @@
-export const buildPost = ({ mediaItems, fields, tags }) => {
+export const buildPost = ({ mediaItem, fields, tags }) => {
   return {
     id: crypto.randomUUID(),
-    media: mediaItems.map(({ id, type, url, file }) => ({
+    media: mediaItem.map(({ id, type, url, file }) => ({
       id,
       type,
       url,

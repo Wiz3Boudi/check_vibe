@@ -54,7 +54,7 @@ export function useComposer() {
       tag: form.selectedTag,
     });
 
-    if (error) return submitError(error);
+    if (error) return setSubmitError(error);
 
     media.releaseMedia();
     navigate("/feeds", { replace: true });
