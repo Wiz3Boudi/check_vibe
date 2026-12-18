@@ -1,11 +1,23 @@
 import { X } from "lucide-react";
 import { vibeTags, POST_TYPES } from "../data/createPost";
 import MediaUploader from "../components/create-post/MediaUploader";
+import { useComposer } from "../hooks/create-post/useComposer";
 import * as S from "../components/create-post/CreatePostModal.styles";
 
 export default function CreatePostModal() {
+  const composer = useComposer();
+  const activeType = POST_TYPES.find((type) => type.id === composer.postType);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    composer.publish();
+  }
+
   return (
-    <S.Overlay>
+    <S.Overlay
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => e.preventDefault()}
+    >
       <S.Dialog
         role="dialog"
         aria-modal="true"
@@ -13,43 +25,70 @@ export default function CreatePostModal() {
       >
         <S.Header>
           <S.Title id="composer-title">
-            Create New <span></span>
+            Create New <span>{activeType.title}</span>
           </S.Title>
-          <S.CloseButton type="button" aria-label="Close">
+          <S.CloseButton
+            type="button"
+            aria-label="Close"
+            onClick={composer.close}
+          >
             <X />
           </S.CloseButton>
         </S.Header>
         <S.Tabs>
           {POST_TYPES.map((type) => (
-            <S.Tab key={type.id} type="button">
+            <S.Tab
+              key={type.id}
+              type="button"
+              $isActive={type.id === composer.postType}
+              onClick={() => composer.changePostType(type.id)}
+            >
               {type.tab}
             </S.Tab>
           ))}
         </S.Tabs>
-        <S.Form>
-          <MediaUploader />
+        <S.Form onSubmit={handleSubmit}>
+          <MediaUploader
+            mediaItems={composer.mediaItem}
+            errorMessage={composer.errorMessage}
+            onAddFiles={composer.addFiles}
+            onRemove={composer.removeMedia}
+            onOpenPicker={composer.clearMediaError}
+          />
           <S.Label htmlFor="location">Location</S.Label>
           <S.LocationInput
             id="location"
             name="location"
             type="text"
             placeholder="Tokyo, Japan"
+            value={composer.fields.location}
+            onChange={composer.updateField}
           />
           <S.Label htmlFor="caption">Caption</S.Label>
           <S.CaptionInput
             id="caption"
             name="caption"
             placeholder="What is your vibe today? Express your mood..."
+            value={composer.fields.caption}
+            onChange={composer.updateField}
           />
           <S.TagList>
             <S.TagListTitle>Trending Vibe Tags</S.TagListTitle>
             {vibeTags.map((tag) => (
-              <S.Tag key={tag} type="button">
+              <S.Tag
+                key={tag}
+                type="button"
+                aria-pressed={composer.selectedTag.includes(tag)}
+                onClick={() => composer.toggleTag(tag)}
+              >
                 + {tag}
               </S.Tag>
             ))}
           </S.TagList>
-          <S.SubmitButton type="submit">publish</S.SubmitButton>
+          <S.SubmitButton type="submit">{activeType.action}</S.SubmitButton>
+          {composer.errorMessage && (
+            <S.FormError>{composer.errorMessage}</S.FormError>
+          )}
         </S.Form>
       </S.Dialog>
     </S.Overlay>
