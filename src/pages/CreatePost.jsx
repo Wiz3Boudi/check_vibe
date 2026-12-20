@@ -85,7 +85,9 @@ export default function CreatePostModal() {
               </S.Tag>
             ))}
           </S.TagList>
-          <S.SubmitButton type="submit">{activeType.action}</S.SubmitButton>
+          <S.SubmitButton type="submit">
+            {composer.isLoading ? "Posting..." : activeType.action}
+          </S.SubmitButton>
           {composer.errorMessage && (
             <S.FormError>{composer.errorMessage}</S.FormError>
           )}

@@ -1,23 +1,36 @@
+import { useLocation, useNavigate } from "react-router-dom";
 import { useCreatePost } from "../../contexts/CreatePostContext";
 import { buildPost } from "../../utils/buildPost";
 import { fetchAPI } from "../../APIs/fetchApi";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useAuth } from "../../contexts/Auth";
 
 export function useCreateFeedPost() {
   const { user } = useAuth();
   const { dispatch } = useCreatePost();
+
+  const navigate = useNavigate();
+  const location = useLocation();
+  const controllerRef = useRef(null);
+
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [isLoading, setLoading] = useState(false);
 
-  return async function createPostFeed(draft) {
-    if (!draft.mediaItem?.length) return "Add at least one photo or a video.";
+  async function createPostFeed(draft) {
+    if (!draft.mediaItem?.length)
+      return setError("Add at least one photo or a video.");
     const post = buildPost(draft);
     if (!user) {
-      return "This recourse not available for non authorized users.";
+      return setError("This recourse not available for non authorized users.");
     }
+
     dispatch({ type: "feedPost/added", payload: post });
+
+    controllerRef.current?.abort();
+    const controller = new AbortController();
+    controllerRef.current = controller;
+
     try {
       setError("");
       setMessage("");
@@ -27,16 +40,22 @@ export function useCreateFeedPost() {
         method: "POST",
         url: "add/post",
         body: post,
+        signal: controller.signal,
       });
+
       console.log(res);
-      return res;
+      setMessage(res.message);
+      return setTimeout(() => {
+        navigate(location.key === "default" ? "/feeds" : -1);
+      }, 1000);
     } catch (error) {
+      if (error.name === "AbortError") return;
       setError(error.message);
-      console.log(error);
-      return error.message;
+      console.log("this is error from useCreateFeedPost", error);
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
-    console.log(message, error, isLoading);
-  };
+  }
+
+  return { error, message, isLoading, createPostFeed };
 }

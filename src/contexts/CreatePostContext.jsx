@@ -8,9 +8,11 @@ function postReducer(state, actions) {
   console.log("this is form reducer,...", actions);
   switch (actions.type) {
     case "feedPost/added":
-      return console.log(actions);
+      console.log(actions);
+      return state;
     case "story/added":
-      return console.log(actions);
+      console.log(actions);
+      return state;
     default:
       return state;
   }

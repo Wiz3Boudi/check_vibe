@@ -4,19 +4,21 @@ import { usePostForm } from "./usePostForm";
 import { useCreateStory } from "./useCreateStory";
 import { useCreateFeedPost } from "./useCreateFeedPost";
 import { useMediaUpload } from "./useMediaUpload";
+import { useAuth } from "../../contexts/Auth";
 
 export function useComposer() {
-  // console.clear();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   const media = useMediaUpload();
   const form = usePostForm();
-  const createFeedPost = useCreateFeedPost();
+  const { createPostFeed, isLoading, error, message } = useCreateFeedPost();
   const createStory = useCreateStory();
 
   const [postType, setPostType] = useState("feed");
   const [submitError, setSubmitError] = useState("");
+  const [submitSuccess, setSubmitSuccess] = useState("");
 
   const isStory = postType === "story";
 
@@ -46,16 +48,18 @@ export function useComposer() {
   }
 
   function publish() {
-    const create = isStory ? createStory : createFeedPost;
+    if (!user) {
+      return navigate("/login", { replace: true });
+    }
+    const create = isStory ? createStory : createPostFeed;
 
-    const error = create({
+    create({
       mediaItem: media.mediaItems,
       field: form.fields,
       tag: form.selectedTag,
     });
-
     if (error) return setSubmitError(error);
-
+    if (message) setSubmitSuccess(message);
     media.releaseMedia();
     navigate("/feeds", { replace: true });
   }
@@ -75,5 +79,6 @@ export function useComposer() {
     toggleTag: form.toggleTag,
     publish,
     close,
+    isLoading,
   };
 }
