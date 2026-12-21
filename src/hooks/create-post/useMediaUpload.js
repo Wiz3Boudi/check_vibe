@@ -11,7 +11,6 @@ function getMediaType(file) {
 }
 
 const getFileKey = (file) => `${file.name}-${file.size}-${file.lastModified}`;
-console.log("this is form mediaUploader : fetMediaKey", getFileKey);
 
 export function useMediaUpload() {
   const [mediaItems, setMediaItems] = useState([]);
@@ -20,7 +19,6 @@ export function useMediaUpload() {
   const itemsRef = useRef([]);
 
   const commit = useCallback((items) => {
-    console.log("this is commit ", items);
     itemsRef.current = items;
     setMediaItems(items);
   }, []);

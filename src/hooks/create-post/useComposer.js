@@ -58,10 +58,17 @@ export function useComposer() {
       field: form.fields,
       tag: form.selectedTag,
     });
-    if (error) return setSubmitError(error);
-    if (message) setSubmitSuccess(message);
+    if (error.trim()) {
+      setSubmitError(error);
+      return;
+    }
+    if (message.trim()) setSubmitSuccess(message);
     media.releaseMedia();
-    navigate("/feeds", { replace: true });
+    if (!isLoading) {
+      setTimeout(() => {
+        navigate("/feeds", { replace: true });
+      }, 2000);
+    }
   }
 
   return {
@@ -80,5 +87,6 @@ export function useComposer() {
     publish,
     close,
     isLoading,
+    submitSuccess,
   };
 }

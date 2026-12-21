@@ -22,7 +22,8 @@ export function useCreateFeedPost() {
       return setError("Add at least one photo or a video.");
     const post = buildPost(draft);
     if (!user) {
-      return setError("This recourse not available for non authorized users.");
+      setError("This recourse not available for non authorized users.");
+      return;
     }
 
     dispatch({ type: "feedPost/added", payload: post });

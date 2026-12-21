@@ -89,7 +89,9 @@ export default function CreatePostModal() {
             {composer.isLoading ? "Posting..." : activeType.action}
           </S.SubmitButton>
           {composer.errorMessage && (
-            <S.FormError>{composer.errorMessage}</S.FormError>
+            <S.FormError>
+              {composer.errorMessage || composer.submitSuccess}
+            </S.FormError>
           )}
         </S.Form>
       </S.Dialog>

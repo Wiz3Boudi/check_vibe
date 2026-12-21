@@ -14,7 +14,6 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [isAuthenticating, setAuthenticating] = useState(true);
   const [authError, setAuthError] = useState("");
-
   const onUserAuthenticate = (nextUser) => setUser(nextUser);
 
   const handleAuthentication = useCallback(async (signal) => {
