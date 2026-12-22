@@ -49,7 +49,10 @@ export function useComposer() {
 
   function publish() {
     if (!user) {
-      return navigate("/login", { replace: true });
+      setSubmitError("Log in to be able to post");
+      return setTimeout(() => {
+        navigate("/login", { replace: true });
+      }, 3000);
     }
     const create = isStory ? createStory : createPostFeed;
 
