@@ -25,7 +25,7 @@ export function useMediaUpload() {
 
   const addFiles = useCallback(
     (fileList) => {
-      console.log("this is form addFiles", fileList);
+      console.log("this is form addFiles", fileList[0]);
       const next = [...itemsRef.current];
       const errors = [];
 

@@ -19,6 +19,9 @@ export function useComposer() {
   const [postType, setPostType] = useState("feed");
   const [submitError, setSubmitError] = useState("");
   const [submitSuccess, setSubmitSuccess] = useState("");
+  const [isToastOpen, setToast] = useState(false);
+
+  const toggleToast = () => setToast((prev) => !prev);
 
   const isStory = postType === "story";
 
@@ -49,12 +52,24 @@ export function useComposer() {
 
   function publish() {
     if (!user) {
-      setSubmitError("Log in to be able to post");
-      return setTimeout(() => {
-        navigate("/login", { replace: true });
-      }, 3000);
+      toggleToast();
+      return;
     }
     const create = isStory ? createStory : createPostFeed;
+
+    if (
+      !form.fields.location.trim().length &&
+      !form.fields.caption.trim().length &&
+      !media.mediaItems.length
+    ) {
+      setSubmitError("Form cant not be empty!");
+      return;
+    }
+
+    if (!media.mediaItems.length) {
+      setSubmitError("please add an image.");
+      return;
+    }
 
     create({
       mediaItem: media.mediaItems,
@@ -91,5 +106,7 @@ export function useComposer() {
     close,
     isLoading,
     submitSuccess,
+    toggleToast,
+    isToastOpen,
   };
 }

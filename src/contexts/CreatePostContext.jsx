@@ -5,14 +5,11 @@ const INITIAL_VALUES = { postFeed: [], postStory: [] };
 const CreatePostContext = createContext(null);
 
 function postReducer(state, actions) {
-  console.log("this is form reducer,...", actions);
   switch (actions.type) {
     case "feedPost/added":
-      console.log(actions);
-      return state;
+      return { ...state, postFeed: [...state.postFeed, actions.payload] };
     case "story/added":
-      console.log(actions);
-      return state;
+      return { ...state, postStory: [...state.postStory, actions.payload] };
     default:
       return state;
   }

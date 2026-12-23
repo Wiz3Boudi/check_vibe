@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import styled from "styled-components";
 
 export const Overlay = styled.div`
@@ -76,6 +77,7 @@ export const Form = styled.form`
   padding: 10px;
   overflow-y: auto;
   scrollbar-width: none;
+  position: relative;
 
   & > * {
     flex-shrink: 0;

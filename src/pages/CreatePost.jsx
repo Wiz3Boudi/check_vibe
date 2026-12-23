@@ -3,6 +3,7 @@ import { vibeTags, POST_TYPES } from "../data/createPost";
 import MediaUploader from "../components/create-post/MediaUploader";
 import { useComposer } from "../hooks/create-post/useComposer";
 import * as S from "../components/create-post/CreatePostModal.styles";
+import { AuthDialogOverlay } from "../components/UI/AuthDialogOverlay";
 
 export default function CreatePostModal() {
   const composer = useComposer();
@@ -48,6 +49,9 @@ export default function CreatePostModal() {
           ))}
         </S.Tabs>
         <S.Form onSubmit={handleSubmit}>
+          {composer.isToastOpen && (
+            <AuthDialogOverlay handleClose={composer.toggleToast} />
+          )}
           <MediaUploader
             mediaItems={composer.mediaItem}
             errorMessage={composer.errorMessage}
@@ -85,7 +89,7 @@ export default function CreatePostModal() {
               </S.Tag>
             ))}
           </S.TagList>
-          <S.SubmitButton type="submit">
+          <S.SubmitButton type="submit" disabled={composer.isToastOpen}>
             {composer.isLoading ? "Posting..." : activeType.action}
           </S.SubmitButton>
           {composer.errorMessage && (
