@@ -8,8 +8,19 @@ export default function EditProfile({
   userHandleClick,
   src,
 }) {
-  const { form, handleInputChange, handleSubmit, error, isSubmitting } =
-    useEditProfile(info, { onClose: handleClose, onSave: userHandleClick });
+  const {
+    form,
+    handleInputChange,
+    handleSubmit,
+    error,
+    isSubmitting,
+    isUploading,
+    submitProfileImage,
+    handleProfileImage,
+    imageUrl,
+    USM,
+    UEM,
+  } = useEditProfile(info, { onClose: handleClose, onSave: userHandleClick });
 
   return (
     <Container>
@@ -24,13 +35,39 @@ export default function EditProfile({
 
         <Main>
           <AvatarSection>
-            {src && <Image src={src} alt={info.name} />}
+            {src && (
+              <Image
+                src={
+                  isUploading
+                    ? "/assets/hold-on.gif"
+                    : imageUrl
+                      ? imageUrl
+                      : src
+                }
+                alt={info.name}
+              />
+            )}
             <Label htmlFor="upload" aria-label="Upload photo">
               <Camera size={26} />
             </Label>
-            <HiddenInput type="file" id="upload" accept="image/*" />
+            <HiddenInput
+              type="file"
+              id="upload"
+              accept="image/*"
+              onChange={handleProfileImage}
+            />
           </AvatarSection>
-
+          {USM && <Success>{USM}</Success>}
+          {UEM && <Error> {UEM} </Error>}
+          {imageUrl && (
+            <UploadButton
+              disabled={isUploading}
+              type="submit"
+              onClick={submitProfileImage}
+            >
+              {isUploading ? "Updating..." : "Update"}
+            </UploadButton>
+          )}
           <Form onSubmit={handleSubmit}>
             <InputLabel htmlFor="name">FULL NAME</InputLabel>
             <Input
@@ -125,6 +162,30 @@ const Divider = styled.hr`
   height: 1px;
   background-color: var(--secondary-container, #e0e0e0);
   margin: 1rem 0;
+`;
+
+const Error = styled.p`
+  font-size: 0.9rem;
+  color: #ff2b2b;
+`;
+const Success = styled.p`
+  font-size: 0.9rem;
+  color: #35c711;
+`;
+
+const UploadButton = styled.button`
+  padding: 5px;
+  min-width: 100px;
+  white-space: nowrap;
+  border: 1px solid var(--primary);
+  border-radius: 10px;
+  background-color: azure;
+  color: var(--primary);
+  cursor: pointer;
+  font-weight: 600;
+  &:disabled {
+    cursor: not-allowed;
+  }
 `;
 
 const Main = styled.div`

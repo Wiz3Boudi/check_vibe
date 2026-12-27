@@ -1,12 +1,12 @@
 import styled from "styled-components";
 import { Plus } from "lucide-react";
 
-export default function Avatar({ src, alt }) {
+export default function Avatar({ src, alt, handleClose }) {
   return (
     <AvatarCustom>
       <div>
         <div>
-          <Image src={src} alt={alt} />
+          <Image onClick={() => handleClose()} src={src} alt={alt} />
         </div>
         <button>
           <Plus />
@@ -52,4 +52,5 @@ const Image = styled.img`
   aspect-ratio: 1/1;
   border-radius: 50%;
   object-fit: cover;
+  cursor: pointer;
 `;

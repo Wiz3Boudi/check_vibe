@@ -7,39 +7,52 @@ import EditProfile from "../components/UI/EditProfile";
 import { useAuth } from "../contexts/Auth";
 import { useProfile } from "../hooks/useProfile";
 import { Icons } from "../data/icons";
-import { useDeleteAccount } from "../hooks/useDeleteAccount";
+import { ViewProfileImage } from "../components/UI/ViewProfileImage";
 
 export default function Profile() {
   const { userId } = useParams();
-  const { deleteUser } = useDeleteAccount();
-  const { onUserAuthenticate, logout } = useAuth();
+  const { onUserAuthenticate } = useAuth();
   const { profile, setProfile, refresh, error, isOwner, isLoading } =
     useProfile(userId);
   const [isEditOpen, setEditOpen] = useState(false);
+  const { isViewOpen, setViewOpen } = useState(false);
   const [category, setCategory] = useState(Icons[0]?.id);
 
   const openEdit = () => setEditOpen(true);
   const closeEdit = () => setEditOpen(false);
-
+  const handleView = () => {
+    setViewOpen((prev) => !prev);
+  };
   const handleSave = (updated) => {
     setProfile((prev) => ({ ...prev, ...updated }));
     if (isOwner) onUserAuthenticate?.((prev) => ({ ...prev, ...updated }));
   };
 
-  if (isLoading) return <h1>Loading...</h1>;
-
-  if (error) {
+  if (isLoading) {
     return (
-      <div>
-        <p>{error}</p>
-        <button type="button" onClick={refresh}>
-          Retry
-        </button>
-      </div>
+      <Container>
+        <img src="/assets/hold-on.gif" />
+      </Container>
     );
   }
 
-  if (!profile) return <h3>User not found.</h3>;
+  if (error) {
+    return (
+      <Container>
+        <Error>{error}</Error>
+        <RetryButton type="button" onClick={refresh}>
+          Retry
+        </RetryButton>
+      </Container>
+    );
+  }
+
+  if (!profile)
+    return (
+      <Container>
+        <h3>User not found.</h3>
+      </Container>
+    );
 
   const stats = [
     { label: "POSTS", value: profile.postsCount },
@@ -49,7 +62,9 @@ export default function Profile() {
 
   return (
     <Container>
-      <button onClick={deleteUser}>deleteUser</button>
+      {isViewOpen && (
+        <ViewProfileImage url={profile.avatarUrl} handleClose={handleView} />
+      )}
       {isOwner && isEditOpen && (
         <EditProfile
           info={profile}
@@ -60,7 +75,11 @@ export default function Profile() {
       )}
 
       <AvatarSection>
-        <Avatar src={profile?.avatarUrl} alt={profile.name}>
+        <Avatar
+          src={profile?.avatarUrl}
+          alt={profile.name}
+          handleClose={handleView}
+        >
           {isOwner && (
             <AddButton
               type="button"
@@ -134,6 +153,18 @@ const Container = styled.div`
 
 const AvatarSection = styled.div`
   position: relative;
+`;
+const Error = styled.p`
+  color: #eba2a2;
+`;
+const RetryButton = styled.button`
+  padding: 5px 15px;
+  color: red;
+  background-color: #fdcece;
+  backdrop-filter: blur(4px);
+  border-radius: 10px;
+  border: 1px solid red;
+  cursor: pointer;
 `;
 
 const AddButton = styled.button`
