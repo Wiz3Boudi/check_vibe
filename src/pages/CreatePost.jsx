@@ -50,7 +50,11 @@ export default function CreatePostModal() {
         </S.Tabs>
         <S.Form onSubmit={handleSubmit}>
           {composer.isToastOpen && (
-            <AuthDialogOverlay handleClose={composer.toggleToast} />
+            <AuthDialogOverlay
+              handleClose={composer.toggleToast}
+              url="login"
+              text="Log in to post"
+            />
           )}
           <MediaUploader
             mediaItems={composer.mediaItem}

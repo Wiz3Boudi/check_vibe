@@ -15,6 +15,7 @@ const getFileKey = (file) => `${file.name}-${file.size}-${file.lastModified}`;
 export function useMediaUpload() {
   const [mediaItems, setMediaItems] = useState([]);
   const [mediaError, setMediaError] = useState("");
+  // console.log(mediaItems)
 
   const itemsRef = useRef([]);
 
@@ -25,10 +26,9 @@ export function useMediaUpload() {
 
   const addFiles = useCallback(
     (fileList) => {
-      console.log("this is form addFiles", fileList[0]);
+      // console.log("this is form addFiles", fileList[0]);
       const next = [...itemsRef.current];
       const errors = [];
-      console.log('hello')
       for (const file of Array.from(fileList ?? [])) {
         const type = getMediaType(file);
         const limitMB = type === "video" ? MAX_VIDEO_MB : MAX_IMAGE_MB;

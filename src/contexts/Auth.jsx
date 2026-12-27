@@ -42,7 +42,6 @@ export const AuthProvider = ({ children }) => {
   const logout = useCallback(async () => {
     try {
       await fetchAPI({ url: "logout", method: "POST" });
-      // navigate("/login", { replace: true });
     } catch (error) {
       setAuthError(error.message || "Logout failed. Please try again.");
       return;

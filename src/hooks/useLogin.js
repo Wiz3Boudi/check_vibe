@@ -4,13 +4,13 @@ import { fetchAPI } from "../APIs/fetchApi";
 import { loginValidation } from "../utils/validateFormForFetch";
 import { useAuth } from "../contexts/Auth";
 
-const INITAL_VALUES = { email: "", password: "" };
+const INITIAL_VALUES = { email: "", password: "" };
 
 export const useLogin = () => {
   const { onUserAuthenticate } = useAuth();
   const navigate = useNavigate();
 
-  const [formValues, setFormValues] = useState(INITAL_VALUES);
+  const [formValues, setFormValues] = useState(INITIAL_VALUES);
   const [isLoading, setLoading] = useState(false);
   const [error, setError] = useState("");
 

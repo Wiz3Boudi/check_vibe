@@ -15,6 +15,8 @@ export function useComposer() {
   const form = usePostForm();
   const { createPostFeed, isLoading, error, message } = useCreateFeedPost();
   const createStory = useCreateStory();
+      console.log('this is test ',form.fields)
+
 
   const [postType, setPostType] = useState("feed");
   const [submitError, setSubmitError] = useState("");
@@ -67,7 +69,7 @@ export function useComposer() {
     }
 
     if (!media.mediaItems.length) {
-      setSubmitError("please add an image.");
+      setSubmitError("please add a media.");
       return;
     }
 

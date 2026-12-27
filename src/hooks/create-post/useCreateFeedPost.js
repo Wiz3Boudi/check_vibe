@@ -18,6 +18,7 @@ export function useCreateFeedPost() {
   const [isLoading, setLoading] = useState(false);
 
   async function createPostFeed(draft) {
+    // console.log('this is draft', draft)
     if (!draft.mediaItem?.length)
       return setError("Add at least one photo or a video.");
     const post = buildPost(draft);
@@ -28,6 +29,7 @@ export function useCreateFeedPost() {
 
     dispatch({ type: "feedPost/added", payload: post });
 
+    console.log(post)
     controllerRef.current?.abort();
     const controller = new AbortController();
     controllerRef.current = controller;

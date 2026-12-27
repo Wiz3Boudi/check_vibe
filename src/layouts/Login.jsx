@@ -15,7 +15,7 @@ export default function Login() {
   const navigate = useNavigate();
 
   const [showPassword, setShowPassword] = useState(false);
-  const { formValues, isLoading, error, handleFormInput, handelFormSubmit } =
+  const { formValues, isLoading, error, handleFormSubmit, handleInputChange } =
     useLogin();
 
   const isFormIncomplete =
@@ -51,7 +51,7 @@ export default function Login() {
 
         <Divider>Or</Divider>
 
-        <LoginForm onSubmit={handelFormSubmit}>
+        <LoginForm onSubmit={handleFormSubmit}>
           <Label htmlFor="email">Email</Label>
           <InputWrapper>
             <LeftIcon>
@@ -64,7 +64,7 @@ export default function Login() {
               autoComplete="email"
               placeholder="hello@vibecheck.com"
               value={formValues.email}
-              onChange={handleFormInput}
+              onChange={handleInputChange}
               required
             />
           </InputWrapper>
@@ -81,7 +81,7 @@ export default function Login() {
               autoComplete="current-password"
               placeholder="••••••••"
               value={formValues.password}
-              onChange={handleFormInput}
+              onChange={handleInputChange}
               required
             />
             <PasswordToggle

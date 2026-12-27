@@ -1,7 +1,7 @@
 import * as S from "./styles/authDialogOverlay.styles";
 import { X } from "lucide-react";
 
-export function AuthDialogOverlay({ handleClose }) {
+export function AuthDialogOverlay({ handleClose, text, url }) {
   return (
     <S.AuthDialogOverlay
       onClick={(e) => e.target === e.currentTarget && handleClose}
@@ -20,9 +20,9 @@ export function AuthDialogOverlay({ handleClose }) {
           <X size={20} />
         </S.AuthDialogClose>
         <S.AuthDialogMessage id="auth-dialog-message">
-          You need to log in to post.
+          {text}
         </S.AuthDialogMessage>
-        <S.AuthDialogLink to="/login" autoFocus>
+        <S.AuthDialogLink to={`/${url}`} autoFocus>
           Log in
         </S.AuthDialogLink>
       </S.AuthDialogCard>
