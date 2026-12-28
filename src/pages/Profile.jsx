@@ -15,7 +15,7 @@ export default function Profile() {
   const { profile, setProfile, refresh, error, isOwner, isLoading } =
     useProfile(userId);
   const [isEditOpen, setEditOpen] = useState(false);
-  const { isViewOpen, setViewOpen } = useState(false);
+  const [isViewOpen, setViewOpen] = useState(false);
   const [category, setCategory] = useState(Icons[0]?.id);
 
   const openEdit = () => setEditOpen(true);

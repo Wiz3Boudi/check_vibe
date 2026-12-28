@@ -15,8 +15,6 @@ export function useComposer() {
   const form = usePostForm();
   const { createPostFeed, isLoading, error, message } = useCreateFeedPost();
   const createStory = useCreateStory();
-      console.log('this is test ',form.fields)
-
 
   const [postType, setPostType] = useState("feed");
   const [submitError, setSubmitError] = useState("");
@@ -75,20 +73,22 @@ export function useComposer() {
 
     create({
       mediaItem: media.mediaItems,
-      field: form.fields,
+      fields: form.fields,
       tag: form.selectedTag,
     });
     if (error.trim()) {
       setSubmitError(error);
       return;
     }
-    if (message.trim()) setSubmitSuccess(message);
-    media.releaseMedia();
-    if (!isLoading) {
-      setTimeout(() => {
-        navigate("/feeds", { replace: true });
-      }, 2000);
-    }
+    if (message.trim()) {
+      setSubmitSuccess(message)
+    };
+    // media.releaseMedia();
+    // if (!isLoading) {
+    //   setTimeout(() => {
+    //     navigate("/feeds", { replace: true });
+    //   }, 2000);
+    // }
   }
 
   return {

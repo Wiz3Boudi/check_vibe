@@ -3,7 +3,6 @@ import { useState } from "react";
 export function usePostForm() {
   const [fields, setFields] = useState({ location: "", caption: "" });
   const [selectedTag, setSelectedTag] = useState([]);
-  console.log(fields)
 
   function updateField(e) {
     const { name, value } = e.target;

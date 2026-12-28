@@ -18,14 +18,24 @@ export function useCreateFeedPost() {
   const [isLoading, setLoading] = useState(false);
 
   async function createPostFeed(draft) {
-    // console.log('this is draft', draft)
+    console.log('this is draft', draft)
+
     if (!draft.mediaItem?.length)
       return setError("Add at least one photo or a video.");
+
     const post = buildPost(draft);
+
     if (!user) {
       setError("This recourse not available for non authorized users.");
       return;
     }
+
+    const formData = new FormData();
+
+    formData.append('caption', draft.fields?.caption ?? '');
+    formData.append('location', draft.fields?.location ?? '');
+    draft.mediaItem?.forEach((item) => formData.append('files', item.file));
+    draft.tag?.forEach((tag) => formData.append('tags', tag));
 
     dispatch({ type: "feedPost/added", payload: post });
 
@@ -39,15 +49,21 @@ export function useCreateFeedPost() {
       setMessage("");
       setLoading(true);
 
-      const res = await fetchAPI({
+      const res = await fetch("http://localhost:3000/add/post",{
         method: "POST",
-        url: "add/post",
-        body: post,
+        body: formData,
         signal: controller.signal,
+        credentials: 'include'
       });
 
-      console.log(res);
+      const data = await res.json().catch(()=> ({}));
+
+      if(!res.ok) throw new Error(data.message || 'Failed to post , try again.')
+
+      console.log(data);
+      
       setMessage(res.message);
+
       return setTimeout(() => {
         navigate(location.key === "default" ? "/feeds" : -1);
       }, 1000);

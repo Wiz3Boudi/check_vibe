@@ -18,16 +18,22 @@ const Container = styled.div`
   position: fixed;
   inset: 0;
   backdrop-filter: blur(4px);
+  z-index: 1005;
 `;
 const Overlay = styled.div`
   position: relative;
   width: 100%;
   height: 100%;
   background-color: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
 `;
 const Image = styled.img`
-  max-width: 200px;
-  max-height: 200px;
+  max-width: 300px;
+  max-height: 300px;
+  height: 100%;
+  width: 100%;
   border-radius: 50%;
   object-fit: cover;
 `;
@@ -35,8 +41,10 @@ const Image = styled.img`
 const CloseButton = styled.button`
   position: absolute;
   top: 15px;
-  left: 15px;
-  background: none;
+  right: 15px;
+  border-radius: 50%;
+  padding: 5px;
+  cursor: pointer;
   display: flex;
   justify-content: center;
   align-items: center;
