@@ -20,9 +20,8 @@ export default function Profile() {
 
   const openEdit = () => setEditOpen(true);
   const closeEdit = () => setEditOpen(false);
-  const handleView = () => {
-    setViewOpen((prev) => !prev);
-  };
+  const handleView = () => setViewOpen((prev) => !prev);
+
   const handleSave = (updated) => {
     setProfile((prev) => ({ ...prev, ...updated }));
     if (isOwner) onUserAuthenticate?.((prev) => ({ ...prev, ...updated }));
@@ -31,7 +30,7 @@ export default function Profile() {
   if (isLoading) {
     return (
       <Container>
-        <img src="/assets/hold-on.gif" />
+        <img loading="lazy" src="/assets/hold-on.gif" alt="Loading..." />
       </Container>
     );
   }

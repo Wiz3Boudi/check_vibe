@@ -6,7 +6,6 @@ import { useAuth } from "../../contexts/Auth.jsx";
 export default function Nav() {
   const { pathname } = useLocation();
   const { user } = useAuth();
-  const currentUser = user;
 
   return (
     <Container>
@@ -14,8 +13,8 @@ export default function Nav() {
         {navItems.map(({ path, label, icon: Icon }) => {
           const isProfile = path === "/profile";
           const to = isProfile
-            ? currentUser
-              ? `/profile/${currentUser.id}`
+            ? user
+              ? `/profile/${user.id}`
               : "/login"
             : path;
           const isActive = pathname === to;
@@ -35,27 +34,6 @@ export default function Nav() {
 }
 
 const Container = styled.nav``;
-
-const CheckVibe = styled.div`
-  display: none;
-
-  @media (min-width: 768px) {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    h1 {
-      font-size: 1.25rem;
-      margin: 0;
-      color: var(--primary);
-    }
-    p {
-      margin: 0;
-      font-size: 0.85rem;
-      color: gray;
-    }
-  }
-`;
-
 const List = styled.ul`
   display: flex;
   justify-content: space-around;
