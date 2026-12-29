@@ -26,7 +26,7 @@ export const useLogout = () => {
       setMessage(payload?.message || "Logged out successfully.");
       onUserAuthenticate?.(null);
       localStorage.removeItem("id");
-      // navigate("/same", { replace: true });
+      navigate("/login", { replace: true });
     } catch (err) {
       setError(err?.message || "Unable to clear session. Please try again.");
     } finally {

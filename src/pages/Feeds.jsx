@@ -1,13 +1,42 @@
 import styled from "styled-components";
 import { useFeeds } from "../hooks/useFeeds";
+import { useDeleteAccount } from "../hooks/useDeleteAccount";
+import { useLogout } from "../hooks/useLogout";
 
 export default function Feeds() {
+  const { deleteUser } = useDeleteAccount();
+  const { clear } = useLogout();
   const { feeds, refresh, isFetching, fetchError } = useFeeds();
   console.log(isFetching, fetchError, feeds);
-  // console.log(feeds, fetchError, isFetching);
   return (
     <Container>
-      <h1>Hello</h1>
+      <button
+        onClick={deleteUser}
+        style={{
+          width: "fit-content",
+          backgroundColor: "red",
+          padding: "10px",
+          borderRadius: "20px",
+          cursor: "pointer",
+          color: "white",
+        }}
+      >
+        Delete
+      </button>
+      <button
+        onClick={clear}
+        style={{
+          width: "fit-content",
+          backgroundColor: "red",
+          padding: "10px",
+          borderRadius: "20px",
+          cursor: "pointer",
+          color: "white",
+        }}
+      >
+        Log out
+      </button>
+
       <Button onClick={() => refresh()}> Load </Button>
     </Container>
   );

@@ -93,7 +93,10 @@ export default function CreatePostModal() {
               </S.Tag>
             ))}
           </S.TagList>
-          <S.SubmitButton type="submit" disabled={composer.isToastOpen}>
+          <S.SubmitButton
+            type="submit"
+            disabled={composer.isToastOpen || composer.isLoading}
+          >
             {composer.isLoading ? "Posting..." : activeType.action}
           </S.SubmitButton>
           {composer.errorMessage && (

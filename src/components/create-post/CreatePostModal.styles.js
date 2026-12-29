@@ -149,6 +149,10 @@ export const SubmitButton = styled.button`
   font-size: 1.1rem;
   font-weight: 600;
   cursor: pointer;
+  &:disabled {
+    cursor: not-allowed;
+    background-color: #8b5ce9;
+  }
 `;
 
 export const FormError = styled.p`
