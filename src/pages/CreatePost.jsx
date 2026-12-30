@@ -80,19 +80,21 @@ export default function CreatePostModal() {
             value={composer.fields.caption}
             onChange={composer.updateField}
           />
-          <S.TagList>
-            <S.TagListTitle>Trending Vibe Tags</S.TagListTitle>
-            {vibeTags.map((tag) => (
-              <S.Tag
-                key={tag}
-                type="button"
-                aria-pressed={composer.selectedTag.includes(tag)}
-                onClick={() => composer.toggleTag(tag)}
-              >
-                + {tag}
-              </S.Tag>
-            ))}
-          </S.TagList>
+          {activeType.id === "feed" && (
+            <S.TagList>
+              <S.TagListTitle>Trending Vibe Tags</S.TagListTitle>
+              {vibeTags.map((tag) => (
+                <S.Tag
+                  key={tag}
+                  type="button"
+                  aria-pressed={composer.selectedTag.includes(tag)}
+                  onClick={() => composer.toggleTag(tag)}
+                >
+                  + {tag}
+                </S.Tag>
+              ))}
+            </S.TagList>
+          )}
           <S.SubmitButton
             type="submit"
             disabled={composer.isToastOpen || composer.isLoading}

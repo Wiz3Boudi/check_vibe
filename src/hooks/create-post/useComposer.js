@@ -13,8 +13,15 @@ export function useComposer() {
 
   const media = useMediaUpload();
   const form = usePostForm();
-  const { createPostFeed, isLoading, error, message } = useCreateFeedPost();
-  const createStory = useCreateStory();
+  const { createPostFeed, isPosting, postError, postMessage, postClearStates } =
+    useCreateFeedPost();
+  const {
+    createStory,
+    stroyError,
+    StoryMessage,
+    isPostingStory,
+    stroyClearStates,
+  } = useCreateStory();
 
   const [postType, setPostType] = useState("feed");
   const [submitError, setSubmitError] = useState("");
@@ -24,10 +31,15 @@ export function useComposer() {
   const toggleToast = () => setToast((prev) => !prev);
 
   const isStory = postType === "story";
+  const message = postMessage || StoryMessage;
+  const isLoading = isPosting ? isPosting : isPostingStory;
+  const error = stroyError || postError;
 
   function changePostType(type) {
     setPostType(type);
     setSubmitError("");
+    postClearStates();
+    stroyClearStates();
   }
 
   function addFiles(files) {
@@ -50,7 +62,7 @@ export function useComposer() {
     else navigate(-1);
   }
 
-  function publish() {
+  async function publish() {
     if (!user) {
       toggleToast();
       return;
@@ -67,28 +79,23 @@ export function useComposer() {
     }
 
     if (!media.mediaItems.length) {
-      setSubmitError("please add a media.");
+      setSubmitError("please add an image or video.");
       return;
     }
 
-    create({
+    await create({
       mediaItem: media.mediaItems,
       fields: form.fields,
       tag: form.selectedTag,
+      releaseMedia: media.releaseMedia,
     });
     if (error.trim()) {
       setSubmitError(error);
       return;
     }
     if (message.trim()) {
-      setSubmitSuccess(message)
-    };
-    // media.releaseMedia();
-    // if (!isLoading) {
-    //   setTimeout(() => {
-    //     navigate("/feeds", { replace: true });
-    //   }, 2000);
-    // }
+      setSubmitSuccess(message);
+    }
   }
 
   return {
